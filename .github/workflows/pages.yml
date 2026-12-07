@@ -23,6 +23,12 @@ jobs:
     steps:
       - name: Check out the portfolio
         uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build Markdown blog pages
+        run: python3 scripts/build_blogs.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare the static site
@@ -30,6 +36,7 @@ jobs:
           mkdir -p _site
           cp index.html 404.html styles.css app.js visualizations.js robots.txt sitemap.xml .nojekyll _site/
           cp -R assets projects blog connect _site/
+          find _site/blog -name '*.md' -delete
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

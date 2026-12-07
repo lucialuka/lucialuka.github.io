@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfbfd">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
+  <meta name="description" content="Why superintelligence won&#x27;t become an unknowable black box that forces BCIs onto engineers—and why our core job becomes verification, preventing reward hacking, and building control systems over human-built tools.">
+  <link rel="canonical" href="https://lucialuka.github.io/blog/insights/work-engineer-ai.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="/visualizations.js" defer></script>
+  <title>What Work Should Engineers in the AI Era Do? — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/">Blog</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/insights/">Insights &amp; Opinions</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">What Work Should Engineers Do</span>
+      </nav>
+    </div>
+
+    <article class="prose">
+      <div class="container-narrow">
+        <header class="prose-header reveal">
+          <div class="eyebrow">Insights &amp; Opinions · 02 · Engineering Role</div>
+          <h1>What Work Should Engineers in the AI Era Do?</h1>
+          <p class="lede">Why superintelligence won&#x27;t become an unknowable black box that forces BCIs onto engineers—and why our core job becomes verification, preventing reward hacking, and building control systems over human-built tools.</p>
+          <div class="article-meta" style="margin-top:14px;"><span class="pill">Verification</span><span class="pill">Control Systems</span><span class="pill">Human-Centric</span><span>Opinions &amp; Perspectives · Human-Centric AI</span></div>
+        </header>
+
+        <div class="prose-body">
+<p>I’ve never really bought into that popular take on X: the idea that superintelligence will inevitably become a black box, that human engineers won’t be able to understand what AI produces (people love using biologics and chemical drugs as an analogy here), and that brain-computer interfaces (BCIs) will be our only shot at keeping some semblance of control.</p>
+<p>Human scientists and engineers may well step back from much of the brute-force R&amp;D grind, <strong>but humans shouldn’t be deploying systems we don’t understand.</strong> The real work of engineers going forward will be verifying and understanding what AI creates, and correcting it to prevent reward hacking and misalignment. Both demand deep domain knowledge—honestly, even more than what is expected of engineers today—and real hands-on experience.</p>
+<blockquote><p>Speaking as a human—I honestly never thought I’d have to clarify that—I believe AI and everything it generates exist to serve people. AI is a tool.</p></blockquote>
+<div data-viz="control-loop"></div>
+<h2>1. Hard to Understand Is Not Incomprehensible</h2>
+<p>First, I don&#x27;t think AI will produce something fundamentally <em>incomprehensible</em> to humans—just things that are very <strong>hard</strong> to understand. Every dataset used to train these models is built from human natural language and human-made artifacts. If humans produced and understood the inputs, we can understand the outputs; the gap is difficulty, not impossibility.</p>
+<p>Even math PhD students find the proof of the Geometric Langlands conjecture brutally hard to follow, yet that doesn’t mean humans are biologically incapable of understanding it. Difficulty is not a mystical wall.</p>
+<h2>2. Why the Biotech &quot;Black-Box&quot; Analogy Fails</h2>
+<p>Just like heavy machinery and electrical grids, AI is a human-built artifact. When we first encountered electromagnetism, nobody understood what was happening; only after scientists uncovered the underlying principles did we build reliable generators and motors. Biological cells and chemical pathways weren&#x27;t designed by us from scratch—AI systems were. When it comes to tools we engineer ourselves, especially tools that directly shape human lives, we have a basic engineering obligation to understand them.</p>
+<p>Any machine that outperforms humans in its narrow domain makes us feel small—just like heavy industrial machinery can kill an operator if it malfunctions. Having &quot;control&quot; over a system simply means its behavior stays subservient to our intent. At bottom, AI intelligence is a statistical simulation trained on human thought and language. Humans cannot lift a 10-ton boulder, so we built machines to lift it—and then we built <strong>control systems</strong> to govern those machines. The exact same kind of control engineering will emerge for AI.</p>
+<h2>3. You Don&#x27;t Need a BCI to Check a Proof</h2>
+<p>People love to push back: <em>&quot;Do humans bother aligning with ants? The gap between us and superintelligence will be larger than the gap between us and ants, and keep growing.&quot;</em></p>
+<p>That comparison misses the point entirely. Humans didn&#x27;t build ants. We built AI, trained it on our own language and artifacts, and specifically designed it to mirror human reasoning. Its purpose is to serve human well-being (and on this point, the incentives of capital and ordinary people largely align). Without consciousness of its own, an AI doesn&#x27;t possess autonomous values—what matters is keeping its outputs verifiable by human engineers.</p>
+<p>As AI grows more capable, engineers gain leverage too—and that boost doesn&#x27;t require plugging a BCI into your skull. AI can decompose and explain an entire complex system piece by piece until every assumption can be checked. An average mathematician could never dream up the formulas Ramanujan saw in his sleep—yet ordinary mathematicians can still sit down, check every step, and follow the proof.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. OpenAssembler creator. UCSC Inter-Networking Research Group alumnus.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/Qingyang-Lucas-Fang/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
+    <div class="command-search">
+      <span>⌘</span>
+      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
+      <button type="button" class="command-close">ESC</button>
+    </div>
+    <div id="command-results" class="command-results">
+      <a href="/" data-search="intro home"><span>Intro</span><small>Root</small></a>
+      <a href="/projects/" data-search="projects openassembler grand tool"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
+      <a href="/blog/technical/" data-search="technical blog"><span>Technical Blog</span><small>Index</small></a>
+      <a href="/blog/insights/" data-search="insights opinions"><span>Insights &amp; Opinions</span><small>Index</small></a>
+      <a href="/blog/technical/gossip-kd-convergence.html" data-search="function-space consensus: convergence of asynchronous p2p gossip distillation technical blog"><span>P2P Gossip KD Convergence</span><small>Technical Blog</small></a>
+      <a href="/blog/technical/openassembler-architecture.html" data-search="inside openassembler: how dual frontends and cuda graphs beat torchinductor technical blog"><span>Inside OpenAssembler</span><small>Technical Blog</small></a>
+      <a href="/blog/technical/sm80-reverse-engineering.html" data-search="black-box sm80: cracking 128-bit sass words, scoreboards, and hardware-only bugs technical blog"><span>Black-Box SM80 SASS</span><small>Technical Blog</small></a>
+      <a href="/blog/insights/engineering-in-ai-era.html" data-search="my two cents on engineering in the ai era insights &amp; opinions"><span>Engineering in the AI Era</span><small>Insights &amp; Opinions</small></a>
+      <a href="/blog/insights/work-engineer-ai.html" data-search="what work should engineers in the ai era do? insights &amp; opinions"><span>What Work Should Engineers Do</span><small>Insights &amp; Opinions</small></a>
+      <a href="/connect/" data-search="connect contact"><span>Connect</span><small>Qingyang-Lucas-Fang · lucialuka</small></a>
+    </div>
+    <p class="command-empty" hidden>No matching route found.</p>
+  </dialog>
+</body>
+</html>

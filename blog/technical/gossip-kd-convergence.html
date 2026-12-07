@@ -6,25 +6,25 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfbfd">
   <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
-  <meta name="description" content="Explaining Convergence Theory of Knowledge Distillation in Asynchronous P2P Gossip Learning Networks (arXiv:2609.01952) with an interactive function-space simulator.">
+  <meta name="description" content="Why weight averaging breaks across heterogeneous peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data engineering shrinks disagreement 40–61×.">
   <link rel="canonical" href="https://lucialuka.github.io/blog/technical/gossip-kd-convergence.html">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
   <script src="/visualizations.js" defer></script>
-  <title>Function-Space Consensus: P2P Gossip KD — Lucas Fang</title>
+  <title>Function-Space Consensus: Convergence of Asynchronous P2P Gossip Distillation — Lucas Fang</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
-
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
-
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
@@ -38,7 +38,7 @@
           <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
           <div class="nav-dropdown" role="menu">
             <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Co-design engineering &amp; test-time AI thoughts</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
           </div>
         </div>
         <a class="nav-link" href="/connect/">Connect</a>
@@ -59,7 +59,6 @@
     <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
     <a href="/connect/">Connect</a>
   </nav>
-
   <main id="main">
     <div class="container tree-bar">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -76,72 +75,30 @@
     <article class="prose">
       <div class="container-narrow">
         <header class="prose-header reveal">
-          <div class="eyebrow">Technical Blog · UCSC Research</div>
-          <h1>Function-Space Consensus: Why Heterogeneous P2P Gossip Distillation Converges at O(1/ηT)</h1>
-          <p class="lede">
-            Traditional decentralized SGD breaks the moment edge peers run different model architectures. During my internship at the UCSC Inter-Networking Research Group, we shifted consensus from parameter vectors to prediction functions—and proved how asynchronous gossip distillation contracts disagreement.
-          </p>
-          <div class="article-meta" style="margin-top:14px;">
-            <span class="pill pill-emerald">arXiv:2609.01952</span>
-            <span class="pill">UCSC Inter-Networking Research Group</span>
-          </div>
+          <div class="eyebrow">Technical Blog · 03 · Decentralized ML</div>
+          <h1>Function-Space Consensus: Convergence of Asynchronous P2P Gossip Distillation</h1>
+          <p class="lede">Why weight averaging breaks across heterogeneous peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data engineering shrinks disagreement 40–61×.</p>
+          <div class="article-meta" style="margin-top:14px;"><span class="pill">arXiv:2609.01952</span><span class="pill">UCSC Inter-Networking Research Group</span><span>UCSC Research · arXiv:2609.01952</span></div>
         </header>
 
         <div class="prose-body">
-          <h2>1. The Wall Parameter Averaging Hits</h2>
-          <p>
-            In decentralized SGD or Federated Averaging, peers collaborate by averaging weight tensors: <code>w_i ← Σ a_ij w_j</code>. That algebra assumes every node shares the exact same parameter dimensions and layer topology. On real heterogeneous networks—where one node runs a compact MLP, another runs a narrow ResNet, and a third runs a small attention model—direct parameter averaging is undefined.
-          </p>
-          <p>
-            <strong>Knowledge Distillation (KD)</strong> sidesteps that structural mismatch by exchanging soft predictions (logits) over a shared reference set instead of raw weights. Yet without a central server or synchronous rounds, does asynchronous peer-to-peer (P2P) gossip KD actually converge?
-          </p>
-
-          <h2>2. Moving Consensus Into Function Space</h2>
-          <p>
-            Instead of tracking Euclidean distances between incompatible weight matrices, we modeled each peer's predictor as a point inside a <strong>Hilbert space of functions</strong> evaluated under a reference measure. Each pairwise gossip distillation step acts as a <strong>geometric contraction operator</strong> in logit space: a student pulls its predictive distribution toward a peer's soft outputs while continuing local SGD updates on its private task data.
-          </p>
-          <div class="callout">
-            <strong>Convergence Guarantee:</strong> Under standard smoothness, bounded variance, and realizability alignment assumptions, time-averaged functional stationarity and pairwise disagreement decay at <strong>O(1 / ηT)</strong> toward an asymptotic neighborhood of <strong>O(η) + O(B_f²) + O(ζ_f²)</strong>, where <code>B_f</code> measures model-class expressivity gap and <code>ζ_f</code> measures persistent local data heterogeneity.
-          </div>
-
-          <h2>3. Interactive Function-Space Simulator</h2>
-          <p>
-            Step through asynchronous P2P gossip rounds below to compare isolated training against P2P Knowledge Distillation, and see how filtering noise via independent and identically distributed (IID) reference-data engineering tightens convergence into the ~5% neighborhood of the theoretical curve:
-          </p>
-
-          <div class="viz-card">
-            <div class="viz-header">
-              <h4>Fig 1. Heterogeneous Peers in Prediction Function Space</h4>
-              <div class="segmented" role="group" aria-label="Simulation mode">
-                <button type="button" data-kd-mode="gossip_iid" aria-pressed="true">Gossip + IID</button>
-                <button type="button" data-kd-mode="gossip_noisy" aria-pressed="false">Noisy</button>
-                <button type="button" data-kd-mode="isolated" aria-pressed="false">Isolated</button>
-              </div>
-            </div>
-            <div style="display:flex;justify-content:center;background:var(--bg-subtle);border-radius:14px;border:1px solid var(--border);padding:12px;">
-              <canvas id="kd-canvas" width="640" height="300" style="max-width:100%;height:auto;" aria-label="Interactive simulation of peer model predictions converging in function space"></canvas>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;">
-              <span id="kd-readout" style="font-size:13.5px;color:var(--ink-secondary);font-family:var(--font-mono);"></span>
-              <div style="display:flex;gap:8px;">
-                <button type="button" id="kd-step" class="btn btn-primary" style="padding:8px 16px;font-size:13.5px;">Step Gossip Round</button>
-                <button type="button" id="kd-reset" class="btn btn-secondary" style="padding:8px 14px;font-size:13.5px;">Reset</button>
-              </div>
-            </div>
-          </div>
-
-          <h2>4. Integrating Network Simulation &amp; IID Noise Filtering</h2>
-          <p>
-            Proving a theorem on paper is only half the problem; real decentralized networks drop packets, drift asynchronously, and suffer from noisy soft-target estimates. By integrating realistic network simulation protocols directly into the decentralized learning testbed and engineering IID reference batches, we brought empirical noise into a <strong>~5% neighborhood</strong> of the theoretical <code>O(1/T)</code> curve down to a predictable noise floor—achieving <strong>40–61× lower function-space disagreement</strong> across homogeneous, width-heterogeneous, and mixed-family model topologies compared to isolated peers.
-          </p>
-          <p>
-            <a class="btn btn-secondary" href="https://arxiv.org/abs/2609.01952" target="_blank" rel="noopener noreferrer">Read Full Paper on arXiv (2609.01952) ↗</a>
-          </p>
+<p>Traditional decentralized SGD breaks the moment edge peers run different model architectures. During my internship at the UCSC Inter-Networking Research Group, we shifted consensus from parameter vectors to prediction functions—and proved how asynchronous gossip distillation contracts disagreement.</p>
+<h2>1. The Wall Parameter Averaging Hits</h2>
+<p>In decentralized SGD or Federated Averaging, peers collaborate by averaging weight tensors: <code>w_i ← Σ a_ij w_j</code>. That algebra assumes every node shares the exact same parameter dimensions and layer topology. On real heterogeneous networks—where one node runs a compact MLP, another runs a narrow ResNet, and a third runs a small attention model—direct parameter averaging is undefined.</p>
+<p><strong>Knowledge Distillation (KD)</strong> sidesteps that structural mismatch by exchanging soft predictions (logits) over a shared reference set instead of raw weights. Yet without a central server or synchronous rounds, does asynchronous peer-to-peer (P2P) gossip KD actually converge?</p>
+<h2>2. Moving Consensus Into Function Space</h2>
+<p>Instead of tracking Euclidean distances between incompatible weight matrices, we modeled each peer&#x27;s predictor as a point inside a <strong>Hilbert space of functions</strong> evaluated under a reference measure. Each pairwise gossip distillation step acts as a <strong>geometric contraction operator</strong> in logit space: a student pulls its predictive distribution toward a peer&#x27;s soft outputs while continuing local SGD updates on its private task data.</p>
+<blockquote><p><strong>Convergence Guarantee:</strong> Under standard smoothness, bounded variance, and realizability alignment assumptions, time-averaged functional stationarity and pairwise disagreement decay at <strong>O(1 / ηT)</strong> toward an asymptotic neighborhood of <strong>O(η) + O(B_f²) + O(ζ_f²)</strong>, where <code>B_f</code> measures model-class expressivity gap and <code>ζ_f</code> measures persistent local data heterogeneity.</p></blockquote>
+<h2>3. Interactive Function-Space Simulator</h2>
+<p>Step through asynchronous P2P gossip rounds below to compare isolated training against P2P Knowledge Distillation, and see how filtering noise via independent and identically distributed (IID) reference-data engineering tightens convergence into the ~5% neighborhood of the theoretical curve:</p>
+<div data-viz="gossip-sim"></div>
+<h2>4. Integrating Network Simulation &amp; IID Noise Filtering</h2>
+<p>Proving a theorem on paper is only half the problem; real decentralized networks drop packets, drift asynchronously, and suffer from noisy soft-target estimates. By integrating realistic network simulation protocols directly into the decentralized learning testbed and engineering IID reference batches, we brought empirical noise into a <strong>~5% neighborhood</strong> of the theoretical <code>O(1/T)</code> curve down to a predictable noise floor—achieving <strong>40–61× lower function-space disagreement</strong> across homogeneous, width-heterogeneous, and mixed-family model topologies compared to isolated peers.</p>
+<p>Read the full paper on <a href="https://arxiv.org/abs/2609.01952" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">arXiv:2609.01952</a>.</p>
         </div>
       </div>
     </article>
   </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -180,7 +137,6 @@
       </div>
     </div>
   </footer>
-
   <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
     <div class="command-search">
       <span>⌘</span>
@@ -188,11 +144,16 @@
       <button type="button" class="command-close">ESC</button>
     </div>
     <div id="command-results" class="command-results">
-      <a href="/" data-search="intro"><span>Intro</span><small>Root</small></a>
-      <a href="/projects/" data-search="projects"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
-      <a href="/blog/technical/" data-search="technical"><span>Technical Blog</span><small>Index</small></a>
-      <a href="/blog/insights/" data-search="insights"><span>Insights &amp; Opinions</span><small>Essays</small></a>
-      <a href="/connect/" data-search="connect"><span>Connect</span><small>Links</small></a>
+      <a href="/" data-search="intro home"><span>Intro</span><small>Root</small></a>
+      <a href="/projects/" data-search="projects openassembler grand tool"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
+      <a href="/blog/technical/" data-search="technical blog"><span>Technical Blog</span><small>Index</small></a>
+      <a href="/blog/insights/" data-search="insights opinions"><span>Insights &amp; Opinions</span><small>Index</small></a>
+      <a href="/blog/technical/gossip-kd-convergence.html" data-search="function-space consensus: convergence of asynchronous p2p gossip distillation technical blog"><span>P2P Gossip KD Convergence</span><small>Technical Blog</small></a>
+      <a href="/blog/technical/openassembler-architecture.html" data-search="inside openassembler: how dual frontends and cuda graphs beat torchinductor technical blog"><span>Inside OpenAssembler</span><small>Technical Blog</small></a>
+      <a href="/blog/technical/sm80-reverse-engineering.html" data-search="black-box sm80: cracking 128-bit sass words, scoreboards, and hardware-only bugs technical blog"><span>Black-Box SM80 SASS</span><small>Technical Blog</small></a>
+      <a href="/blog/insights/engineering-in-ai-era.html" data-search="my two cents on engineering in the ai era insights &amp; opinions"><span>Engineering in the AI Era</span><small>Insights &amp; Opinions</small></a>
+      <a href="/blog/insights/work-engineer-ai.html" data-search="what work should engineers in the ai era do? insights &amp; opinions"><span>What Work Should Engineers Do</span><small>Insights &amp; Opinions</small></a>
+      <a href="/connect/" data-search="connect contact"><span>Connect</span><small>Qingyang-Lucas-Fang · lucialuka</small></a>
     </div>
     <p class="command-empty" hidden>No matching route found.</p>
   </dialog>

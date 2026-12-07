@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfbfd">
   <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
-  <meta name="description" content="Insights and Opinions Blog by Lucas Fang: hardware–software co-design, honest engineering ledgers, test-time agent evolution, and AI tooling.">
+  <meta name="description" content="Non-technical essays written by hand on AI economics, human-centric control systems, abstraction layers, and what engineering work remains essential.">
   <link rel="canonical" href="https://lucialuka.github.io/blog/insights/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/styles.css">
@@ -16,14 +16,14 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
-
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
-
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
@@ -37,7 +37,7 @@
           <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
           <div class="nav-dropdown" role="menu">
             <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Co-design engineering &amp; test-time AI thoughts</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
           </div>
         </div>
         <a class="nav-link" href="/connect/">Connect</a>
@@ -58,7 +58,6 @@
     <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
     <a href="/connect/">Connect</a>
   </nav>
-
   <main id="main">
     <div class="container tree-bar">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -79,31 +78,29 @@
           </div>
           <a class="btn btn-secondary" href="/blog/technical/">Switch to Technical Blog →</a>
         </div>
-        <p class="lede reveal" style="margin-bottom:32px;">
-          Shorter essays on engineering judgment, falsifiable research habits, and designing AI tools that leave people in control.
-        </p>
+        <p class="lede reveal" style="margin-bottom:32px;">Non-technical essays written by hand on AI economics, human-centric control systems, abstraction layers, and what engineering work remains essential.</p>
 
         <div class="article-list">
-          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/between-the-layers.html">
+          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/engineering-in-ai-era.html">
             <div>
               <div class="article-meta">
-                <span class="pill">01 · Co-Design</span>
-                <span>Engineering Perspective · Dec 2026</span>
+                <span class="pill">01 · Engineering &amp; AI</span>
+                <span>Opinions &amp; Perspectives · Written by hand</span>
               </div>
-              <h3>Why the Interesting Problems Live Between Abstractions</h3>
-              <p>Every stack draws a clean line between model authors, compilers, and hardware. Those lines keep teams productive—until you measure what slips through the seams.</p>
+              <h3>My Two Cents On Engineering in the AI Era</h3>
+              <p>On LLM context explosion, compounding pⁿ errors, shop culture vs. school culture across abstraction layers, and why engineers must climb higher while still knowing how to verify the layer below.</p>
             </div>
             <span class="btn btn-secondary">Read Essay</span>
           </a>
 
-          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/beyond-static-models.html">
+          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/work-engineer-ai.html">
             <div>
               <div class="article-meta">
-                <span class="pill">02 · AI Systems</span>
-                <span>Test-Time &amp; Tooling · Dec 2026</span>
+                <span class="pill">02 · Engineering Role</span>
+                <span>Opinions &amp; Perspectives · Human-Centric AI</span>
               </div>
-              <h3>Beyond Static Weights: Test-Time Evolution and Honest AI Workflows</h3>
-              <p>Connecting research on agent harness evolution (Trident) and selective activation steering (PML) with why developer tools need explicit human checkpoints.</p>
+              <h3>What Work Should Engineers in the AI Era Do?</h3>
+              <p>Why superintelligence won&#x27;t become an unknowable black box that forces BCIs onto engineers—and why our core job becomes verification, preventing reward hacking, and building control systems over human-built tools.</p>
             </div>
             <span class="btn btn-secondary">Read Essay</span>
           </a>
@@ -111,7 +108,6 @@
       </div>
     </section>
   </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
@@ -150,7 +146,6 @@
       </div>
     </div>
   </footer>
-
   <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
     <div class="command-search">
       <span>⌘</span>
@@ -158,12 +153,16 @@
       <button type="button" class="command-close">ESC</button>
     </div>
     <div id="command-results" class="command-results">
-      <a href="/" data-search="intro"><span>Intro</span><small>Root</small></a>
-      <a href="/projects/" data-search="projects"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
-      <a href="/blog/technical/" data-search="technical"><span>Technical Blog</span><small>3 deep dives</small></a>
-      <a href="/blog/insights/between-the-layers.html" data-search="between layers abstractions"><span>Between Abstractions</span><small>Insights</small></a>
-      <a href="/blog/insights/beyond-static-models.html" data-search="test time trident pml"><span>Beyond Static Weights</span><small>Insights</small></a>
-      <a href="/connect/" data-search="connect"><span>Connect</span><small>Links</small></a>
+      <a href="/" data-search="intro home"><span>Intro</span><small>Root</small></a>
+      <a href="/projects/" data-search="projects openassembler grand tool"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
+      <a href="/blog/technical/" data-search="technical blog"><span>Technical Blog</span><small>Index</small></a>
+      <a href="/blog/insights/" data-search="insights opinions"><span>Insights &amp; Opinions</span><small>Index</small></a>
+      <a href="/blog/technical/gossip-kd-convergence.html" data-search="function-space consensus: convergence of asynchronous p2p gossip distillation technical blog"><span>P2P Gossip KD Convergence</span><small>Technical Blog</small></a>
+      <a href="/blog/technical/openassembler-architecture.html" data-search="inside openassembler: how dual frontends and cuda graphs beat torchinductor technical blog"><span>Inside OpenAssembler</span><small>Technical Blog</small></a>
+      <a href="/blog/technical/sm80-reverse-engineering.html" data-search="black-box sm80: cracking 128-bit sass words, scoreboards, and hardware-only bugs technical blog"><span>Black-Box SM80 SASS</span><small>Technical Blog</small></a>
+      <a href="/blog/insights/engineering-in-ai-era.html" data-search="my two cents on engineering in the ai era insights &amp; opinions"><span>Engineering in the AI Era</span><small>Insights &amp; Opinions</small></a>
+      <a href="/blog/insights/work-engineer-ai.html" data-search="what work should engineers in the ai era do? insights &amp; opinions"><span>What Work Should Engineers Do</span><small>Insights &amp; Opinions</small></a>
+      <a href="/connect/" data-search="connect contact"><span>Connect</span><small>Qingyang-Lucas-Fang · lucialuka</small></a>
     </div>
     <p class="command-empty" hidden>No matching route found.</p>
   </dialog>

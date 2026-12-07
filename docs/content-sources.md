@@ -25,6 +25,11 @@ All numbers (`1.3–5.0×` vs TorchInductor in 19/20 passing cases on `final2-20
 - [Repository README](https://github.com/lucialuka/UI-Automation#readme)
 - [Pipeline documentation](https://github.com/lucialuka/UI-Automation/blob/main/PENCIL_AUTOMATION_PIPELINE.md)
 
+## Blog Authoring & Insights
+
+- Both `blog/technical/*.md` and `blog/insights/*.md` are compiled into static HTML by `scripts/build_blogs.py` (invoked automatically during GitHub Pages deployment).
+- Insights essays (`blog/insights/engineering-in-ai-era.md` and `blog/insights/work-engineer-ai.md`) were supplied directly by the owner and edited lightly for formatting and typography while preserving author voice and claims.
+
 ## Typography
 
 - [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope), SIL Open Font License 1.1.
