@@ -68,6 +68,33 @@ if (menuToggle && mobileNav) {
   });
 }
 
+// Desktop Blog dropdown hover-bridge & grace timer
+$$('.nav-branch').forEach(branch => {
+  let closeTimer = null;
+  const open = () => {
+    if (closeTimer) {
+      window.clearTimeout(closeTimer);
+      closeTimer = null;
+    }
+    branch.classList.add('is-open');
+  };
+  const scheduleClose = () => {
+    if (closeTimer) window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => {
+      branch.classList.remove('is-open');
+    }, 220);
+  };
+  branch.addEventListener('mouseenter', open);
+  branch.addEventListener('mouseleave', scheduleClose);
+  branch.addEventListener('focusin', open);
+  branch.addEventListener('focusout', event => {
+    if (!branch.contains(event.relatedTarget)) scheduleClose();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') branch.classList.remove('is-open');
+  });
+});
+
 // Command palette (Quick Tree Jump)
 const commandDialog = $('#command-dialog');
 const commandSearch = $('#command-search');

@@ -302,8 +302,18 @@ button {
   transition: opacity 0.22s var(--ease-fluid), transform 0.22s var(--ease-fluid);
 }
 
+.nav-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  right: -16px;
+  height: 18px;
+}
+
 .nav-branch:hover .nav-dropdown,
-.nav-branch:focus-within .nav-dropdown {
+.nav-branch:focus-within .nav-dropdown,
+.nav-branch.is-open .nav-dropdown {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0);
