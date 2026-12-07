@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfbfd">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
+  <meta name="description" content="Reverse-engineering NVIDIA Ampere SM80 128-bit SASS encodings, scoreboards, divergent-loop BAR.SYNC bugs, and GEMM dispatch tuning.">
+  <link rel="canonical" href="https://lucialuka.github.io/blog/technical/sm80-reverse-engineering.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="/visualizations.js" defer></script>
+  <title>Black-Box SM80: Cracking 128-Bit SASS Words — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Co-design engineering &amp; test-time AI thoughts</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/">Blog</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/technical/">Technical Blog</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">Black-Box SM80 SASS</span>
+      </nav>
+    </div>
+
+    <article class="prose">
+      <div class="container-narrow">
+        <header class="prose-header reveal">
+          <div class="eyebrow">Technical Blog · Reverse Engineering</div>
+          <h1>Black-Box SM80: Cracking 128-Bit SASS Words, Scoreboards, and Hardware-Only Bugs</h1>
+          <p class="lede">
+            NVIDIA documents PTX publicly, while SM80 SASS machine encoding remains closed. Here is how OpenAssembler systematically observed 13,816 instructions across 541 PTX probes, why disassembly text alone cannot be trusted, and what real A100 silicon revealed that our software emulator missed.
+          </p>
+        </header>
+
+        <div class="prose-body">
+          <h2>1. Decoding the 128-Bit Ampere Instruction Word</h2>
+          <p>
+            Rather than decompiling vendor binaries, OpenAssembler treats <code>ptxas</code> and <code>nvdisasm</code> purely as black-box oracles: compile varied PTX probes, run a <strong>137-seed bit-flip fuzzing campaign</strong> on 128-bit instruction words, disassemble with <code>nvdisasm</code>, and verify execution on real A100 hardware.
+          </p>
+          <p>
+            Across <strong>541 standalone PTX forms</strong>, <strong>13,816 observed instructions</strong>, and <strong>88 opcode families</strong>, one rule emerged quickly: <em>never re-encode from disassembly text alone.</em> An <code>ISETP</code> immediate form carries control bits that <code>nvdisasm</code> omits from printed text yet alter execution—so OpenAssembler caches full observed bit templates and strictly range-checks every field before packing.
+          </p>
+
+          <div class="viz-card">
+            <div class="viz-header">
+              <h4>Fig 1. Interactive 128-Bit SM80 Instruction Word Inspector</h4>
+              <span class="pill pill-accent">Select a bit range</span>
+            </div>
+            <div class="bit-bar" id="sm80-bits"></div>
+            <div class="bit-inspector-readout" id="sm80-readout"></div>
+          </div>
+
+          <h2>2. The Hardware-Only Bug: Barriers After Divergent Loops</h2>
+          <p>
+            A functional SASS emulator (even one matching the PTX interpreter bit-for-bit across 1,024 tensor lanes) cannot model every physical warp reconvergence hazard. One subtle CUDA C failure proved that lesson dramatically.
+          </p>
+          <p>
+            Consider a standard reduction loop inside a block softmax kernel: <code>for (j = tid; j &lt; n; j += blockDim.x)</code> followed by <code>__syncthreads()</code> (<code>BAR.SYNC</code>). When <code>n</code> does not divide evenly, early warp lanes exit the loop first while late lanes are still executing <code>STS</code> stores to shared memory.
+          </p>
+          <p>
+            Our emulator implicitly reconverged warps and showed zero latency—passing every unit test. On real A100 silicon, however, running that softmax right after a GEMM that left old values in shared memory broke output rows deterministically! Early lanes reached <code>BAR.SYNC</code> and released waiting warps before late lanes committed their shared stores.
+          </p>
+
+          <div class="viz-card">
+            <div class="viz-header">
+              <h4>Fig 2. Divergent-Loop BAR.SYNC Reconvergence Simulator</h4>
+              <div class="segmented" role="group" aria-label="Barrier mode">
+                <button type="button" data-barrier-mode="broken" aria-pressed="true">Unprotected BAR</button>
+                <button type="button" data-barrier-mode="fixed" aria-pressed="false">BSSY / BSYNC + Gap</button>
+              </div>
+            </div>
+            <div class="warp-lanes" id="warp-lanes"></div>
+            <p id="barrier-status" style="font-size:13.5px;color:var(--ink-secondary);margin:12px 0 0;"></p>
+          </div>
+
+          <p>
+            Diffing <code>ptxas</code> revealed two requirements: loop regions entered at their start and exiting into a barrier must be wrapped in a <code>BSSY</code> / <code>BSYNC</code> convergence pair, and shared-memory loads/stores (<code>LDS</code>/<code>STS.64</code>) require at least a <strong>6-issue-cycle gap</strong> before <code>BAR.SYNC</code> (a 1-cycle model corrupted 64-bit exchanges across 64 of 768 launches). Every shared-memory regression now deliberately dirties shared memory in a preceding kernel launch so hardware-only hazards fail loudly.
+          </p>
+
+          <h2>3. Measuring the Single-Kernel Gap to ptxas and cuBLAS</h2>
+          <p>
+            Even after installing <strong>34 tuned shape-aware GEMM policies</strong> (and retaining 8 verified baselines) across 42 exact contracts—lifting OpenAssembler's own reference by <strong>1.033–2.460×</strong>—matched <code>ptxas</code> remains faster on every single measured GEMM contract. Hardware counters on FP16 <code>1024 × 4096 × 1024</code> show why:
+          </p>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Method (FP16 1024×4096×1024)</th>
+                  <th>Dynamic Instructions</th>
+                  <th>Tensor Active</th>
+                  <th>Long-Scoreboard Stall</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>OpenAssembler (direct + early advance)</strong></td>
+                  <td class="tabular">4.37 M</td>
+                  <td class="tabular">62.0%</td>
+                  <td class="tabular">12.8%</td>
+                </tr>
+                <tr>
+                  <td><strong>Same-source ptxas</strong></td>
+                  <td class="tabular">3.23 M</td>
+                  <td class="tabular">72.1%</td>
+                  <td class="tabular">9.2%</td>
+                </tr>
+                <tr>
+                  <td><strong>cuBLAS GemmEx</strong></td>
+                  <td class="tabular">5.42 M</td>
+                  <td class="tabular">73.1%</td>
+                  <td class="tabular">1.8%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            OpenAssembler issues the exact same number of tensor core (<code>HMMA</code>) instructions as <code>ptxas</code>, and clocked <code>%clock64</code> probes show why interleaving matters: one dependent HMMA accumulator chain takes ~24 cycles/op, two independent chains drop to ~12, and three drop to ~8. The gap is extra scalar address-calculation overhead (~1.14M more dynamic instructions) and weaker async-copy / LDSM overlap—not missing tensor math.
+          </p>
+
+          <h2>4. What Failed: Keeping a Negative-Control Ledger</h2>
+          <p>
+            Just as valuable as shipped optimizations are the ideas tested on A100 that lost and stayed out of production:
+          </p>
+          <ul>
+            <li><strong>Software producer/consumer warp specialization:</strong> Splitting warps into explicit loader vs. math roles passed four large-case correctness checks (1.019–1.943 ms) but consistently lost to unified-warp schedules on SM80.</li>
+            <li><strong>Runtime low-rank Strassen &amp; AlphaTensor on Triton:</strong> On <code>4096³</code> FP16, cuBLAS ran in ~0.511 ms and direct Triton in 1.325 ms, whereas runtime Strassen (11.611 ms) and AlphaTensor (13.041 ms) were buried by staging overhead.</li>
+            <li><strong>Register fragment caching windows:</strong> Software B-fragment caching passed correctness across seven paired rounds but added scalar pressure and ran slower than the baseline.</li>
+          </ul>
+          <p>
+            Recording rejected methods alongside wins stops future passes from re-discovering dead ends—and keeps every performance claim tethered to measurable A100 evidence.
+          </p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. OpenAssembler creator. UCSC Inter-Networking Research Group alumnus.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/Qingyang-Lucas-Fang/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
+    <div class="command-search">
+      <span>⌘</span>
+      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
+      <button type="button" class="command-close">ESC</button>
+    </div>
+    <div id="command-results" class="command-results">
+      <a href="/" data-search="intro"><span>Intro</span><small>Root</small></a>
+      <a href="/projects/" data-search="projects"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
+      <a href="/blog/technical/openassembler-architecture.html" data-search="openassembler"><span>Inside OpenAssembler</span><small>Technical</small></a>
+      <a href="/blog/technical/gossip-kd-convergence.html" data-search="gossip kd"><span>P2P Gossip KD</span><small>Technical</small></a>
+      <a href="/connect/" data-search="connect"><span>Connect</span><small>Links</small></a>
+    </div>
+    <p class="command-empty" hidden>No matching route found.</p>
+  </dialog>
+</body>
+</html>

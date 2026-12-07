@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfbfd">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
+  <meta name="description" content="How OpenAssembler compiles PyTorch repositories, @kernel Python, and CUDA C++ into native SM80 SASS cubins without Triton or Inductor.">
+  <link rel="canonical" href="https://lucialuka.github.io/blog/technical/openassembler-architecture.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="/visualizations.js" defer></script>
+  <title>Inside OpenAssembler: Architecture &amp; CUDA Graphs — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Co-design engineering &amp; test-time AI thoughts</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/">Blog</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/technical/">Technical Blog</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">Inside OpenAssembler</span>
+      </nav>
+    </div>
+
+    <article class="prose">
+      <div class="container-narrow">
+        <header class="prose-header reveal">
+          <div class="eyebrow">Technical Blog · OpenAssembler v0.4.0</div>
+          <h1>Inside OpenAssembler: How Dual Frontends and CUDA Graphs Beat TorchInductor</h1>
+          <p class="lede">
+            In standard GPU toolchains, everything below PTX disappears into a closed binary compiler. OpenAssembler replaces that opaque layer for NVIDIA Ampere (SM80)—and shows why whole-model speed is often won on the host and in memory checks before a single tensor core instruction runs.
+          </p>
+          <div class="article-meta" style="margin-top:14px;">
+            <span class="pill">Target: A100 / SM80</span>
+            <span class="pill">Tests: 5,461 passing</span>
+            <span>Reviewed against OpenAssembler Dec 6, 2026 status</span>
+          </div>
+        </header>
+
+        <div class="prose-body">
+          <h2>1. Why Build Two Front Halves Into One Backend</h2>
+          <p>
+            When people hear "GPU compiler," they usually picture either a kernel DSL or a framework graph compiler. In practice, real ML repositories need both: a PyTorch training loop defines high-level module graphs, yet custom layers (or performance-critical reductions) drop down to CUDA C++ extensions or handwritten kernels.
+          </p>
+          <p>
+            OpenAssembler splits compilation into two independent front halves—a <strong>standalone kernel route</strong> and a <strong>PyTorch model bridge</strong>—that converge on one SM80 machine backend and CUDA driver runtime:
+          </p>
+
+          <div class="viz-card">
+            <div class="viz-header">
+              <h4>Fig 1. Dual-Frontend Convergence onto Native SM80</h4>
+              <span class="pill pill-accent">Architecture Overview</span>
+            </div>
+            <svg viewBox="0 0 760 270" role="img" aria-label="Dual frontend architecture diagram showing standalone kernels and PyTorch FX models converging into the SM80 backend">
+              <!-- Top Track: Standalone Kernels -->
+              <rect x="12" y="18" width="210" height="86" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+              <text x="28" y="44" font-size="11" font-weight="650" fill="var(--accent)">STANDALONE KERNEL PATH</text>
+              <text x="28" y="68" font-size="13.5" font-weight="600" fill="var(--ink)">@kernel Python · CUDA .cu</text>
+              <text x="28" y="88" font-size="12" fill="var(--ink-muted)">Auto-isolates PyTorch C++ host glue</text>
+
+              <!-- Bottom Track: PyTorch FX Model -->
+              <rect x="12" y="148" width="210" height="86" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+              <text x="28" y="174" font-size="11" font-weight="650" fill="var(--indigo)">MODEL BRIDGE PATH</text>
+              <text x="28" y="198" font-size="13.5" font-weight="600" fill="var(--ink)">Zero-TOML PyTorch Repo</text>
+              <text x="28" y="218" font-size="12" fill="var(--ink-muted)">CPU torch.fx capture + OA autodiff</text>
+
+              <!-- Connectors to Middle -->
+              <path d="M222 61H272V125H300" stroke="var(--accent)" stroke-width="2" fill="none"/>
+              <path d="M222 191H272V125H300" stroke="var(--indigo)" stroke-width="2" fill="none"/>
+
+              <!-- Middle: SM80 Backend -->
+              <rect x="300" y="54" width="224" height="142" rx="16" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="1.6"/>
+              <text x="318" y="82" font-size="11" font-weight="650" fill="var(--accent)">SHARED SM80 BACKEND</text>
+              <text x="318" y="108" font-size="14" font-weight="650" fill="var(--ink)">ra.py + sched.py + isa/</text>
+              <text x="318" y="131" font-size="12" fill="var(--ink-secondary)">• Dead-code &amp; divconst lowering</text>
+              <text x="318" y="150" font-size="12" fill="var(--ink-secondary)">• Scoreboards + BSSY/BSYNC</text>
+              <text x="318" y="169" font-size="12" fill="var(--ink-secondary)">• 128-bit field-checked encoder</text>
+
+              <!-- Connector to Right -->
+              <path d="M524 125H566" stroke="var(--emerald)" stroke-width="2" fill="none"/>
+
+              <!-- Right: Execution -->
+              <rect x="566" y="64" width="182" height="122" rx="16" fill="var(--bg-subtle)" stroke="var(--emerald)"/>
+              <text x="582" y="92" font-size="11" font-weight="650" fill="var(--emerald)">DRIVER RUNTIME</text>
+              <text x="582" y="116" font-size="14" font-weight="650" fill="var(--ink)">OA-Owned Cubins</text>
+              <text x="582" y="138" font-size="12" fill="var(--ink-secondary)">• Per-phase CUDA graphs</text>
+              <text x="582" y="157" font-size="12" fill="var(--ink-secondary)">• Bit-exact CPU verify</text>
+              <text x="582" y="176" font-size="12" fill="var(--ink-secondary)">• No Triton/Inductor</text>
+            </svg>
+          </div>
+
+          <p>
+            On the <strong>standalone side</strong>, typed Python <code>@kernel</code> functions are AST-parsed (without executing arbitrary import side effects) and lowered to PTX, while CUDA C/C++ sources pass through <code>nvcc --ptx</code>. A key usability update in v0.4 automatically strips PyTorch C++ extension boilerplate (<code>torch/extension.h</code>, <code>PYBIND11_MODULE</code>, triple-chevron launches) from <code>.cu</code> files so custom device code compiles seamlessly and can even be registered via <code>[[model.custom_ops]]</code> inside model graphs with custom or derived backward passes.
+          </p>
+          <p>
+            On the <strong>model side</strong>, <code>modelfront/</code> captures a CPU <code>nn.Module</code> using <code>torch.fx</code>, differentiates forward graphs itself, plans tensor storage, and compiles one OpenAssembler kernel per operation into a self-contained bundle. At execution time, PyTorch supplies only raw GPU tensor allocations and the CUDA stream; every executed instruction is OpenAssembler's.
+          </p>
+
+          <h2>2. How OA Went from 0.07–0.86× to 1.3–5.0× of TorchInductor</h2>
+          <p>
+            Looking purely at single-kernel throughput might suggest a compiler without cuBLAS/ptxas parity would always lose end-to-end. Yet on December 2, across five whole-stack A100-40GB ML repositories (10 train/inference configurations total), OpenAssembler went from <strong>0.07–0.86×</strong> of TorchInductor to beating Inductor in <strong>19 of 20 passing measurements (1.32–4.99×)</strong>.
+          </p>
+          <p>
+            How did that jump happen? Almost none of it came from magic instruction tweaks. Four structural bottlenecks were quietly dominating runtime:
+          </p>
+          <ol>
+            <li><strong>Replacing brittle shape-specific admission with general kernels:</strong> A register-tiled FP32 GEMM, implicit-GEMM convolution, deterministic reductions, and wide-row softmax/LayerNorm removed per-shape kernel admission rejects (including lifting the 65,535-row ceiling and 1,024-column rowwise limit).</li>
+            <li><strong>Fixing a register allocator bug:</strong> Large matrix kernels had been spilling up to 192 registers; fixing the allocator dropped usage to 128 registers, unlocking higher occupancy cleanly.</li>
+            <li><strong>Moving index validation onto the GPU:</strong> Checking embedding indices and cross-entropy labels on the host forced a synchronizing CPU–GPU stall on every step. Invalid indices now taint output rows with <code>NaN</code> directly on the device and surface cleanly at the next runtime boundary.</li>
+            <li><strong>Per-phase CUDA graphs + guarded forward fast path:</strong> Repeated launch sequences replay as CUDA graphs, matching direct launches bit-for-bit over 6 graphed steps.</li>
+          </ol>
+
+          <div class="viz-card">
+            <div class="viz-header">
+              <h4>Fig 2. Cutting causal_decoder-small Host Enqueue Overhead (24 Launches)</h4>
+              <span class="pill pill-emerald">8.25× Host Reduction</span>
+            </div>
+            <div id="enqueue-stages"></div>
+            <p style="font-size:13px;color:var(--ink-muted);margin:8px 0 0;">
+              Eliminating Python launch overhead and synchronizing host index checks shrank enqueue cost from 429 µs down to 52 µs.
+            </p>
+          </div>
+
+          <h2>3. Interactive A100 Whole-Model Results</h2>
+          <p>
+            Use the toggles below to compare the early December 2 baseline against the v0.4 final run across both training and inference steps (measured in µs/step on the same A100-40GB worker as Eager PyTorch and TorchInductor):
+          </p>
+
+          <div class="bench-panel" style="margin-top:16px;">
+            <div class="bench-controls">
+              <div>
+                <h4 style="font-size:16px;">A100-40GB Corpus Parity</h4>
+                <span style="font-size:12.5px;color:var(--ink-muted);">Source: <code>exp/triton_parity/RESULTS.md</code></span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <div class="segmented" role="group" aria-label="Phase toggle">
+                  <button type="button" data-bench-phase="train" aria-pressed="true">Training</button>
+                  <button type="button" data-bench-phase="infer" aria-pressed="false">Inference</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Snapshot toggle">
+                  <button type="button" data-bench-rev="final" aria-pressed="true">v0.4 Final</button>
+                  <button type="button" data-bench-rev="baseline" aria-pressed="false">Early Baseline</button>
+                </div>
+              </div>
+            </div>
+            <div class="bench-rows" id="oa-bench-rows"></div>
+          </div>
+
+          <h2>4. Where OpenAssembler Still Loses—and Why</h2>
+          <div class="callout">
+            <strong>Honest Bottleneck Accounting:</strong> Look at <code>causal_decoder · standard</code> inference: OpenAssembler runs at <code>357 µs</code> vs. Inductor's <code>339 µs</code> (<code>0.95×</code>). Profiling isolates the exact reason: the decoder's large FP32 LM-head GEMM executes at roughly half of cuBLAS SGEMM throughput.
+          </div>
+          <p>
+            Unlike end-to-end launch-bound graphs where CUDA graphs and zero-sync checks erase framework overhead, compute-bound single-GEMM shapes expose pure instruction-scheduling efficiency. That brings us directly to the second half of the story: how OpenAssembler actually cracked SM80 binary encoding and why same-source <code>ptxas</code> still maintains a lead on standalone tensor GEMMs.
+          </p>
+          <p>
+            <a class="btn btn-primary" href="/blog/technical/sm80-reverse-engineering.html">Next: Black-Box SM80 Reverse Engineering →</a>
+          </p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. OpenAssembler creator. UCSC Inter-Networking Research Group alumnus.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/Qingyang-Lucas-Fang/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
+    <div class="command-search">
+      <span>⌘</span>
+      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
+      <button type="button" class="command-close">ESC</button>
+    </div>
+    <div id="command-results" class="command-results">
+      <a href="/" data-search="intro"><span>Intro</span><small>Root</small></a>
+      <a href="/projects/" data-search="projects"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
+      <a href="/blog/technical/" data-search="technical"><span>Technical Blog</span><small>Index</small></a>
+      <a href="/blog/technical/sm80-reverse-engineering.html" data-search="sm80 sass"><span>Black-Box SM80 SASS</span><small>Next article</small></a>
+      <a href="/connect/" data-search="connect"><span>Connect</span><small>Links</small></a>
+    </div>
+    <p class="command-empty" hidden>No matching route found.</p>
+  </dialog>
+</body>
+</html>

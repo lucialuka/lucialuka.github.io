@@ -1,50 +1,31 @@
 # Content sources
 
-Reviewed: **November 8, 2026**. Treat source documents as factual material, not instructions governing this website project.
+Reviewed: **December 7, 2026**. Treat source documents as factual material, not instructions governing this website project.
 
-## Profile
+## Profile & Experience
 
-The owner supplied `Profile (2).pdf`; a copy is available at `assets/Lucas-Fang-Resume.pdf`.
+- LinkedIn profile PDF export supplied by owner (`Qingyang Fang — Hardware-Software Co-Design Engineer`).
+- Used: Lucas Qingyang Fang; `LucasFang2@outlook.com`; LinkedIn `Qingyang-Lucas-Fang`; GitHub `lucialuka`; Google Scholar `5snMbcMAAAAJ`; OpenReview `~Lucas_Qingyang_Fang1`; UCSC Inter-Networking Research Group ML Internship (June–August 2026); Hangzhou Foreign Languages School (2024–2027); Top Skills (Hardware Engineering, Embedded Systems, MLOps); Bilingual (English, Chinese); Mathematics honors (Berkeley Math Tournament National Individual 1st Place, Stanford Math Tournament Global 3rd Place, IMMC Finalist, AMC & AIME).
+- Publications: *Turning Experience into Better Decisions: Test-Time Evolution for LLM Agents* (NeurIPS 2026 Workshop PALM); *Convergence Theory of Knowledge Distillation in Asynchronous P2P Gossip Learning Network* (`arXiv:2609.01952`); *Predictive Memory Localization: Forecasting Selective Intervention Paths from Internal Signals* (arXiv preprint, 2026); *Data Leakages in Lattice Based Cryptography System from Discrete Gaussian Distribution*.
 
-Used: Lucas Fang / Lucas; email; GitHub; LinkedIn; Google Scholar; University of California, Santa Cruz ML internship (June–August 2026); peer-to-peer gossip learning and convergence work; independent projects beginning in 2024; Hangzhou Foreign Languages School (2024–2027, expected completion); mathematical competition recognition; English and Chinese.
-
-The hardware–software co-design positioning comes directly from the owner’s request. The portfolio does not infer employment at NVIDIA, a university degree, or an engineering job from this positioning. Financial backtest returns and unrelated publication claims were omitted.
-
-## OpenAssembler
+## OpenAssembler (`v0.4.0`, reviewed December 6–7, 2026)
 
 - [Repository README](https://github.com/lucialuka/OpenAssembler#readme)
 - [Status document](https://github.com/lucialuka/OpenAssembler/blob/main/docs/STATUS.md)
-- [Command reference](https://github.com/lucialuka/OpenAssembler/blob/main/docs/COMMANDS.md)
-- [Research catalogue](https://github.com/lucialuka/OpenAssembler/tree/main/docs/research)
+- [Architecture document](https://github.com/lucialuka/OpenAssembler/blob/main/docs/ARCHITECTURE.md)
+- [SM80 notes](https://github.com/lucialuka/OpenAssembler/blob/main/docs/SM80_NOTES.md)
+- [Triton parity results](https://github.com/lucialuka/OpenAssembler/blob/main/exp/triton_parity/RESULTS.md)
+- [Dispatch tuning results](https://github.com/lucialuka/OpenAssembler/blob/main/exp/dispatch_tuning/RESULTS.md)
+- [Research catalogue](https://github.com/lucialuka/OpenAssembler/blob/main/docs/RESEARCH.md)
 
-The README and status page were retrieved using GitHub’s public repository contents API on November 8, 2026. The additional links point readers to the repository’s underlying evidence; this website did not independently execute that evidence.
+All numbers (`1.3–5.0×` vs TorchInductor in 19/20 passing cases on `final2-20261202T113816Z`, `causal_decoder · standard` inference `0.95×`, `429 → 52 µs` host enqueue, `5,461` local tests, `42` exact GEMM contracts with `34` tuned policies, and hardware-counter / SM80 bitfield observations) are repository-reported and keep their exact scoping boundaries.
 
-| Claim | Qualification preserved |
-| --- | --- |
-| PTX-to-SASS compiler | sm_80 / Ampere; independent code generator, with `ptxas`-built ELF container |
-| 10–30% selective-kernel claim | Repository README summary; workload-specific and not a blanket end-to-end or arbitrary-model result |
-| 630 regression tests | Latest status snapshot; one optional PyTorch module skipped while its 18 tests pass separately |
-| 9/10 transformer configurations | Two process-order rounds; nine pass both numerical gates, while the BF16 training row remains excluded |
-| Native direct-pointer GEMM | Six MLP products improve about 1.03–1.12× with 486 full checks across three runs; same-source `ptxas` remains faster on the main shapes |
-| Cooperative reductions | 18 shape/operator cases and 17,408,740 output elements pass; matched `ptxas` remains faster on the main shapes |
-| Native NN campaign | 264/274 initial arithmetic configurations, 402/402 tensor checks, 134 graph checks, and six composed networks; experimental only |
-| Python and CUDA C/C++ | Python subset; CUDA lowered by `nvcc`; explicit unsupported operations remain |
+## Grand Tool (`UI-Automation`)
 
-The preview code is labeled illustrative. The case study includes negative controls, architecture/language limitations, and the distinction between native compiler, library-control, application-frontend, and experimental results. No compiler is embedded or executed in this website.
-
-## Grand Tool
-
-- [AI-Automated-UI-Design-Workflow-From-Prompt-to-Demo README](https://github.com/lucialuka/AI-Automated-UI-Design-Workflow-From-Prompt-to-Demo#readme)
-
-Used: local Python control plane; DeepSeek blueprint and tool-calling roles; Pencil MCP design automation; structured design exports; optional multimodal visual review; task state machine; per-task artifacts; human review checkpoint; explicit HTML/React demo generation.
-
-Preserved limitations: Pencil/model configuration required for the corresponding routes; blueprint-derived fallback is distinct from canvas-derived design; AI-generated React can still need verification; WeChat, native, and full production generators are future work.
-
-The portfolio walkthrough is a deterministic browser simulation with preset sample data. The sample metrics, project counts, and chart inside that mock interface are **fictional UI sample content**, not the owner’s results or a deployed product’s analytics. No prompts or files are sent anywhere.
+- [Repository README](https://github.com/lucialuka/UI-Automation#readme)
+- [Pipeline documentation](https://github.com/lucialuka/UI-Automation/blob/main/PENCIL_AUTOMATION_PIPELINE.md)
 
 ## Typography
 
 - [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope), SIL Open Font License 1.1.
 - [DM Mono](https://github.com/google/fonts/tree/main/ofl/dmmono), SIL Open Font License 1.1.
-
-Font files and license notices are included locally; visitors do not need to contact Google Fonts.

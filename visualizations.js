@@ -1,0 +1,429 @@
+'use strict';
+
+(function () {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+  // 1. Intro Page: Co-Design Stack Explorer
+  const stackScene = $('#stack-scene');
+  if (stackScene) {
+    const captions = {
+      all: 'Source graphs, compiler scheduling, and A100 hardware execution form one measurable feedback loop.',
+      frontend: 'PyTorch FX models, typed @kernel Python, CUDA C++ extensions, and PTX converge onto a common IR without Triton or Inductor.',
+      compiler: 'Register allocation, scoreboard latency modeling, BSSY/BSYNC reconvergence, and 128-bit SM80 encoding happen in pure OA.',
+      silicon: 'OA-owned cubins execute directly through the CUDA driver, verified against A100 hardware runs and dirty shared-memory tests.'
+    };
+    const captionEl = $('#stack-caption');
+    $$('.stack-controls button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const focus = btn.dataset.focus;
+        stackScene.dataset.focus = focus;
+        $$('.stack-controls button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        if (captionEl) captionEl.textContent = captions[focus] || captions.all;
+      });
+    });
+  }
+
+  // 2. Projects & Blog: OpenAssembler Whole-Model A100 Benchmark Explorer
+  const benchRoot = $('#oa-bench-rows');
+  if (benchRoot) {
+    const benchmarkData = {
+      final: {
+        train: [
+          { name: 'residual_regression · small', oa: 256, eager: 1092, ind: 1281, ratio: '4.99×' },
+          { name: 'gated_forecaster · small', oa: 337, eager: 1428, ind: 1531, ratio: '4.55×' },
+          { name: 'gated_forecaster · std', oa: 369, eager: 1456, ind: 1595, ratio: '4.33×' },
+          { name: 'cnn_energy · small', oa: 352, eager: 1323, ind: 1444, ratio: '4.10×' },
+          { name: 'geometric_attention · small', oa: 327, eager: 1440, ind: 1238, ratio: '3.79×' },
+          { name: 'residual_regression · std', oa: 379, eager: 1094, ind: 1319, ratio: '3.48×' },
+          { name: 'geometric_attention · std', oa: 489, eager: 1481, ind: 1375, ratio: '2.81×' },
+          { name: 'causal_decoder · small', oa: 738, eager: 2273, ind: 2033, ratio: '2.76×' },
+          { name: 'cnn_energy · std', oa: 586, eager: 1310, ind: 1428, ratio: '2.44×' },
+          { name: 'causal_decoder · std', oa: 1583, eager: 2354, ind: 2091, ratio: '1.32×' }
+        ],
+        infer: [
+          { name: 'cnn_energy · small', oa: 85, eager: 269, ind: 382, ratio: '4.52×' },
+          { name: 'residual_regression · small', oa: 78, eager: 185, ind: 279, ratio: '3.57×' },
+          { name: 'geometric_attention · small', oa: 78, eager: 270, ind: 265, ratio: '3.40×' },
+          { name: 'cnn_energy · std', oa: 131, eager: 280, ind: 422, ratio: '3.22×' },
+          { name: 'gated_forecaster · small', oa: 70, eager: 152, ind: 219, ratio: '3.13×' },
+          { name: 'causal_decoder · small', oa: 124, eager: 511, ind: 385, ratio: '3.10×' },
+          { name: 'gated_forecaster · std', oa: 77, eager: 153, ind: 218, ratio: '2.84×' },
+          { name: 'geometric_attention · std', oa: 122, eager: 275, ind: 270, ratio: '2.21×' },
+          { name: 'residual_regression · std', oa: 127, eager: 188, ind: 270, ratio: '2.14×' },
+          { name: 'causal_decoder · std', oa: 357, eager: 420, ind: 339, ratio: '0.95×' }
+        ]
+      },
+      baseline: {
+        train: [
+          { name: 'residual_regression · std', oa: 1652, eager: 1107, ind: 1321, ratio: '0.80×' },
+          { name: 'residual_regression · small', oa: 1645, eager: 1079, ind: 1243, ratio: '0.76×' },
+          { name: 'cnn_energy · small', oa: 2190, eager: 1305, ind: 1430, ratio: '0.65×' },
+          { name: 'geometric_attention · small', oa: 2295, eager: 1537, ind: 1466, ratio: '0.64×' },
+          { name: 'geometric_attention · std', oa: 2153, eager: 1417, ind: 1311, ratio: '0.61×' },
+          { name: 'gated_forecaster · std', oa: 2658, eager: 1471, ind: 1607, ratio: '0.60×' },
+          { name: 'gated_forecaster · small', oa: 2675, eager: 1465, ind: 1563, ratio: '0.58×' },
+          { name: 'causal_decoder · small', oa: 5296, eager: 2375, ind: 2122, ratio: '0.40×' },
+          { name: 'cnn_energy · std', oa: 4610, eager: 1314, ind: 1432, ratio: '0.31×' },
+          { name: 'causal_decoder · std', oa: 10008, eager: 2406, ind: 2166, ratio: '0.22×' }
+        ],
+        infer: [
+          { name: 'residual_regression · small', oa: 310, eager: 182, ind: 267, ratio: '0.86×' },
+          { name: 'cnn_energy · small', oa: 459, eager: 269, ind: 382, ratio: '0.83×' },
+          { name: 'residual_regression · std', oa: 351, eager: 191, ind: 273, ratio: '0.78×' },
+          { name: 'gated_forecaster · small', oa: 338, eager: 152, ind: 215, ratio: '0.64×' },
+          { name: 'gated_forecaster · std', oa: 344, eager: 151, ind: 213, ratio: '0.62×' },
+          { name: 'geometric_attention · small', oa: 567, eager: 269, ind: 269, ratio: '0.48×' },
+          { name: 'geometric_attention · std', oa: 597, eager: 269, ind: 267, ratio: '0.45×' },
+          { name: 'cnn_energy · std', oa: 1380, eager: 280, ind: 421, ratio: '0.31×' },
+          { name: 'causal_decoder · small', oa: 1233, eager: 411, ind: 332, ratio: '0.27×' },
+          { name: 'causal_decoder · std', oa: 6065, eager: 473, ind: 440, ratio: '0.07×' }
+        ]
+      }
+    };
+
+    let currentRev = 'final';
+    let currentPhase = 'train';
+
+    function renderBench() {
+      const rows = benchmarkData[currentRev][currentPhase];
+      const maxTime = Math.max(...rows.flatMap(r => [r.oa, r.ind, r.eager]));
+      benchRoot.innerHTML = rows.map(r => {
+        const isFaster = parseFloat(r.ratio) >= 1;
+        const badgeClass = isFaster ? 'pill pill-emerald tabular' : 'pill pill-amber tabular';
+        return `
+          <div class="bench-row">
+            <div class="bench-row-top">
+              <span class="bench-name">${r.name}</span>
+              <span class="${badgeClass}">Inductor / OA: ${r.ratio}</span>
+            </div>
+            <div class="bench-bars">
+              <div class="bar-line">
+                <span class="bar-label">OpenAssembler</span>
+                <div class="bar-track"><div class="bar-fill is-oa" data-w="${(r.oa / maxTime * 100).toFixed(1)}"></div></div>
+                <span class="bar-val tabular">${r.oa} µs</span>
+              </div>
+              <div class="bar-line">
+                <span class="bar-label">Inductor</span>
+                <div class="bar-track"><div class="bar-fill is-ind" data-w="${(r.ind / maxTime * 100).toFixed(1)}"></div></div>
+                <span class="bar-val tabular">${r.ind} µs</span>
+              </div>
+              <div class="bar-line">
+                <span class="bar-label">PyTorch Eager</span>
+                <div class="bar-track"><div class="bar-fill is-eager" data-w="${(r.eager / maxTime * 100).toFixed(1)}"></div></div>
+                <span class="bar-val tabular">${r.eager} µs</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      requestAnimationFrame(() => {
+        $$('.bar-fill', benchRoot).forEach(el => {
+          el.style.width = `${el.dataset.w}%`;
+        });
+      });
+    }
+
+    $$('[data-bench-phase]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentPhase = btn.dataset.benchPhase;
+        $$('[data-bench-phase]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderBench();
+      });
+    });
+
+    $$('[data-bench-rev]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentRev = btn.dataset.benchRev;
+        $$('[data-bench-rev]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderBench();
+      });
+    });
+
+    renderBench();
+  }
+
+  // 3. Projects Page: 4-Stage OpenAssembler Compiler Explorer
+  const pipeDetail = $('#oa-pipeline-detail');
+  if (pipeDetail) {
+    const stages = {
+      inputs: {
+        desc: 'Zero-TOML static repo discovery captures idiomatic PyTorch models on CPU via torch.fx, while typed @kernel Python, PTX, and CUDA C/C++ (.cu extension host blocks auto-isolated) converge onto PTX or native ops.',
+        code: 'openassembler> inspect /path/to/repo --preflight\nopenassembler> compile /path/to/repo --backend modal --verify'
+      },
+      select: {
+        desc: 'backend/ra.py lowers IR/PTX into SM80 virtual registers, eliminates dead code, resolves proven multiply-high integer divisions, and allocates aligned register tuples with bounded spilling.',
+        code: '// Large matrix kernel register fix (v0.4.0):\n// 192 regs -> 128 regs, lifting SM occupancy without spilling accuracy'
+      },
+      schedule: {
+        desc: 'Measured A100 latencies drive stall counts, scoreboard write/read masks, BSSY/BSYNC divergent-loop reconvergence, and a >= 6-cycle barrier gap after LDS/STS.64.',
+        code: 'BSSY  B0, .L_reconverge;\nSTS.64 [R4], R6;      // scoreboard W0\nWAIT_BAR 6 cycles -> BAR.SYNC 0x0;\nBSYNC B0;'
+      },
+      run: {
+        desc: 'isa/ packs exact 128-bit SM80 words into the admitted .text section, verifies native ownership, and replays per-phase CUDA graphs with a guarded forward fast path (429 us -> 52 us enqueue).',
+        code: 'openassembler> run /path/to/repo --backend modal --verify-application\n[OA] 5,461 tests · 0 Triton/Inductor/cuBLAS fallback · bit-exact graph replay'
+      }
+    };
+    $$('#oa-pipeline-steps button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.stage;
+        $$('#oa-pipeline-steps button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        const item = stages[key];
+        if (item) {
+          pipeDetail.innerHTML = `<p style="color:#f5f5f7;margin:0">${item.desc}</p><pre><code>${item.code}</code></pre>`;
+        }
+      });
+    });
+  }
+
+  // 4. Projects Page: Grand Tool compact stepper
+  const gtOutput = $('#gt-output');
+  if (gtOutput) {
+    const phases = {
+      blueprint: 'Phase 1 (Blueprint): DeepSeek translates prompt + uploaded context (.md, .pdf, images) into <code>blueprint.md</code> with design system, page map, and interaction checklist.',
+      design: 'Phase 2 (Design): Tool-calling agent drives Pencil via MCP to assemble layouts and export <code>02_design_export.json</code> plus canvas screenshots.',
+      review: 'Phase 3 (Review): Automated artifact check pauses cleanly at <code>waiting_human_review</code> so you inspect screenshots and approve or request edits.',
+      code: 'Phase 4 (Demo): Explicit generation produces a runnable <code>html_demo</code> or Vite + React + TypeScript + Tailwind workspace.'
+    };
+    $$('#gt-pills button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#gt-pills button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        gtOutput.innerHTML = phases[btn.dataset.gtPhase] || '';
+      });
+    });
+  }
+
+  // 5. Technical Blog: Dual-Frontend & Enqueue Reduction Visualizer
+  const enqueueChart = $('#enqueue-stages');
+  if (enqueueChart) {
+    const steps = [
+      { label: 'Initial host profile', us: 429, note: '24 separate Python kernel launches' },
+      { label: 'Per-phase CUDA graphs', us: 194, note: 'Graph capture replaces per-op dispatch' },
+      { label: 'Device-side index checks', us: 155, note: 'Eliminated per-step CPU sync on embeddings & CE' },
+      { label: 'Guarded forward fast path', us: 52, note: 'Unchanged forward passes replay directly' }
+    ];
+    enqueueChart.innerHTML = steps.map(s => `
+      <div class="bar-line is-wide-label" style="margin-bottom:10px;">
+        <span class="bar-label" title="${s.note}">${s.label}</span>
+        <div class="bar-track"><div class="bar-fill is-oa" style="width:${(s.us / 429 * 100).toFixed(1)}%"></div></div>
+        <span class="bar-val tabular">${s.us} µs</span>
+      </div>
+    `).join('');
+  }
+
+  // 6. Technical Blog 2: SM80 128-Bit Instruction Word Inspector
+  const bitContainer = $('#sm80-bits');
+  const bitReadout = $('#sm80-readout');
+  if (bitContainer && bitReadout) {
+    const fields = [
+      { span: 3, bits: '0–8', name: 'Opcode', detail: '9-bit instruction family identifier across 88 observed SM80 opcode families (e.g., HMMA, IMAD, LDG, ISETP). Range-checked before packing to prevent silent truncation into a valid unrelated opcode.' },
+      { span: 2, bits: '9–11', name: 'Form', detail: 'Selects operand addressing mode: register, immediate, constant bank c[0x0][...], or uniform register.' },
+      { span: 2, bits: '12–15', name: 'Guard', detail: 'Bits 12–14 hold the guard predicate register (7 = unconditional always-execute); bit 15 negates the predicate.' },
+      { span: 3, bits: '16–104', name: 'Operands & Mods', detail: 'Destination, source operands, and hidden opcode modifiers. Crucially, some forms (such as an ISETP immediate variant) contain bits nvdisasm never prints—so OpenAssembler preserves full observed templates rather than re-encoding disassembly text.' },
+      { span: 2, bits: '105–108', name: 'Stall', detail: '4-bit cycle stall counter (0–15) scheduling issue spacing between dependent instructions: ~4 cycles same-pipe ALU, ~5 cross-pipe, ~13 predicate-to-branch.' },
+      { span: 1, bits: '109', name: 'Yield', detail: 'Active-low warp yield flag (0 permits warp switching). nvdisasm explicitly rejects no-yield (bit 109 = 1) paired with stall 0 or stall 12–15.' },
+      { span: 1, bits: '110–115', name: 'Scorebd', detail: 'Bits 110–112 set write scoreboard slot; bits 113–115 set read scoreboard slot to enforce both RAW and WAR hazards on variable-latency memory instructions.' },
+      { span: 1, bits: '116–121', name: 'Wait', detail: '6-bit wait barrier mask specifying which in-flight scoreboards must retire before this instruction issues.' },
+      { span: 1, bits: '122–125', name: 'Reuse', detail: '4-bit operand reuse cache flags allowing consecutive instructions to pull operands from the register-file cache instead of extra bank reads.' }
+    ];
+
+    bitContainer.innerHTML = fields.map((f, idx) => `
+      <button type="button" class="bit-seg" style="grid-column: span ${f.span}" data-bit-idx="${idx}" aria-pressed="${idx === 0}">
+        <span>[${f.bits}]</span>
+        <strong>${f.name}</strong>
+      </button>
+    `).join('');
+
+    const showField = idx => {
+      const f = fields[idx];
+      bitReadout.innerHTML = `<strong>Bits ${f.bits} — ${f.name}</strong><p style="margin-top:6px;font-size:14.5px">${f.detail}</p>`;
+      $$('.bit-seg', bitContainer).forEach((b, i) => b.setAttribute('aria-pressed', String(i === idx)));
+    };
+    showField(0);
+    $$('.bit-seg', bitContainer).forEach(btn => {
+      btn.addEventListener('click', () => showField(Number(btn.dataset.bitIdx)));
+    });
+  }
+
+  // 7. Technical Blog 2: Divergent-Loop BAR.SYNC Simulator
+  const warpRoot = $('#warp-lanes');
+  const barrierStatus = $('#barrier-status');
+  if (warpRoot && barrierStatus) {
+    const states = {
+      broken: {
+        status: 'Unprotected BAR.SYNC: Early lanes (0–15) exit the loop and release the barrier before late lanes (24–31) finish STS to shared memory. Other warps read stale GEMM garbage; emulator missed this because it reconverges implicitly.',
+        lanes: [
+          { name: 'Lanes 0–7', work: 35, gap: 0, note: 'Exited early -> passed BAR' },
+          { name: 'Lanes 8–15', work: 50, gap: 0, note: 'Exited -> released barrier' },
+          { name: 'Lanes 16–23', work: 68, gap: 0, note: 'Still inside loop' },
+          { name: 'Lanes 24–31', work: 84, gap: 0, note: 'Late STS overwritten / missed' }
+        ]
+      },
+      fixed: {
+        status: 'BSSY / BSYNC + 6-Cycle Gap: Loop phases entered only at start and exiting into a barrier are wrapped in BSSY/BSYNC reconvergence, plus >= 6 issue cycles after LDS/STS.64 before BAR.SYNC. All lanes commit cleanly.',
+        lanes: [
+          { name: 'Lanes 0–7', work: 35, gap: 55, note: 'Wait at BSYNC -> 6-cyc -> BAR' },
+          { name: 'Lanes 8–15', work: 50, gap: 40, note: 'Wait at BSYNC -> 6-cyc -> BAR' },
+          { name: 'Lanes 16–23', work: 68, gap: 22, note: 'Commit STS -> 6-cyc -> BAR' },
+          { name: 'Lanes 24–31', work: 84, gap: 6, note: 'Reconverged -> BAR.SYNC safe' }
+        ]
+      }
+    };
+
+    function renderWarp(mode) {
+      const s = states[mode];
+      barrierStatus.textContent = s.status;
+      warpRoot.innerHTML = s.lanes.map(l => `
+        <div class="warp-lane">
+          <span>${l.name}</span>
+          <div class="lane-track">
+            <div class="lane-work" style="width:${l.work}%"></div>
+            <div class="lane-gap" style="width:${l.gap}%"></div>
+          </div>
+          <span style="color:var(--ink-muted);font-size:11.5px">${l.note}</span>
+        </div>
+      `).join('');
+    }
+    renderWarp('broken');
+    $$('[data-barrier-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-barrier-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderWarp(btn.dataset.barrierMode);
+      });
+    });
+  }
+
+  // 8. Technical Blog 3: P2P Gossip Function-Space Simulator
+  const kdCanvas = $('#kd-canvas');
+  if (kdCanvas) {
+    const ctx = kdCanvas.getContext('2d');
+    const readout = $('#kd-readout');
+    let round = 0;
+    let mode = 'gossip_iid';
+    let peers = [];
+
+    function resetPeers() {
+      round = 0;
+      const base = [
+        { name: 'MLP-Small', x: -0.78, y: 0.65 },
+        { name: 'ResNet-W4', x: 0.82, y: 0.58 },
+        { name: 'Conv-Tiny', x: -0.64, y: -0.72 },
+        { name: 'Attn-Head2', x: 0.71, y: -0.66 },
+        { name: 'Linear-Pro', x: 0.12, y: 0.86 },
+        { name: 'Edge-Quant', x: -0.18, y: -0.84 }
+      ];
+      peers = base.map(p => ({ ...p }));
+      draw();
+    }
+
+    function stepGossip() {
+      round += 1;
+      const targetX = 0;
+      const targetY = 0;
+      if (mode === 'isolated') {
+        peers.forEach((p, idx) => {
+          const angle = 0.25 * (idx % 2 === 0 ? 1 : -1);
+          const nx = p.x * Math.cos(angle) - p.y * Math.sin(angle);
+          const ny = p.x * Math.sin(angle) + p.y * Math.cos(angle);
+          p.x = Math.max(-0.9, Math.min(0.9, nx * 0.98 + (idx - 2.5) * 0.015));
+          p.y = Math.max(-0.9, Math.min(0.9, ny * 0.98));
+        });
+      } else {
+        const pull = mode === 'gossip_iid' ? 0.34 : 0.22;
+        const noiseAmp = mode === 'gossip_iid' ? 0.028 : 0.14;
+        const meanX = peers.reduce((a, p) => a + p.x, 0) / peers.length;
+        const meanY = peers.reduce((a, p) => a + p.y, 0) / peers.length;
+        peers.forEach((p, idx) => {
+          const jitterX = Math.sin(round * 1.7 + idx * 2.1) * noiseAmp;
+          const jitterY = Math.cos(round * 1.3 + idx * 1.9) * noiseAmp;
+          p.x = p.x * (1 - pull) + ((meanX * 0.6 + targetX * 0.4) * pull) + jitterX;
+          p.y = p.y * (1 - pull) + ((meanY * 0.6 + targetY * 0.4) * pull) + jitterY;
+        });
+      }
+      draw();
+    }
+
+    function draw() {
+      const w = kdCanvas.width;
+      const h = kdCanvas.height;
+      const dark = document.documentElement.dataset.theme === 'dark';
+      ctx.clearRect(0, 0, w, h);
+
+      // Grid & target consensus circle
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 16);
+      ctx.lineTo(w / 2, h - 16);
+      ctx.moveTo(16, h / 2);
+      ctx.lineTo(w - 16, h / 2);
+      ctx.stroke();
+
+      const scale = Math.min(w, h) * 0.40;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      // 5% neighborhood ring
+      ctx.strokeStyle = dark ? 'rgba(52,199,123,0.42)' : 'rgba(23,128,82,0.38)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, scale * 0.18, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Gossip links
+      if (mode !== 'isolated') {
+        ctx.strokeStyle = dark ? 'rgba(64,156,255,0.28)' : 'rgba(0,102,204,0.22)';
+        for (let i = 0; i < peers.length; i++) {
+          const a = peers[i];
+          const b = peers[(i + 1) % peers.length];
+          const c = peers[(i + 2) % peers.length];
+          ctx.beginPath();
+          ctx.moveTo(cx + a.x * scale, cy + a.y * scale);
+          ctx.lineTo(cx + b.x * scale, cy + b.y * scale);
+          ctx.lineTo(cx + c.x * scale, cy + c.y * scale);
+          ctx.stroke();
+        }
+      }
+
+      // Peer dots
+      let totalDist = 0;
+      peers.forEach((p, i) => {
+        const px = cx + p.x * scale;
+        const py = cy + p.y * scale;
+        totalDist += Math.hypot(p.x, p.y);
+        ctx.fillStyle = dark ? '#409cff' : '#0066cc';
+        ctx.beginPath();
+        ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = dark ? '#d2d2d7' : '#424245';
+        ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(p.name, px + 9, py + 4);
+      });
+
+      const avgDisagreement = (totalDist / peers.length).toFixed(3);
+      if (readout) {
+        const label = mode === 'isolated'
+          ? 'Isolated training (no logit exchange)'
+          : mode === 'gossip_noisy'
+            ? 'Async P2P Gossip KD (unfiltered noise)'
+            : 'Async P2P Gossip KD + IID data engineering';
+        readout.textContent = `Round T=${round} · ${label} · Mean function-space radius: ${avgDisagreement}`;
+      }
+    }
+
+    resetPeers();
+    $('#kd-step')?.addEventListener('click', stepGossip);
+    $('#kd-reset')?.addEventListener('click', resetPeers);
+    $$('[data-kd-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        mode = btn.dataset.kdMode;
+        $$('[data-kd-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        resetPeers();
+      });
+    });
+    const themeBtn = $('.theme-toggle');
+    if (themeBtn) themeBtn.addEventListener('click', () => window.setTimeout(draw, 40));
+  }
+})();

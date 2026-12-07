@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://lucialuka.github.io/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://lucialuka.github.io/</loc></url>
+  <url><loc>https://lucialuka.github.io/projects/</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/technical/</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/technical/openassembler-architecture.html</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/technical/sm80-reverse-engineering.html</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/technical/gossip-kd-convergence.html</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/insights/</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/insights/between-the-layers.html</loc></url>
+  <url><loc>https://lucialuka.github.io/blog/insights/beyond-static-models.html</loc></url>
+  <url><loc>https://lucialuka.github.io/connect/</loc></url>
+</urlset>

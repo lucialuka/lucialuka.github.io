@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfbfd">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
+  <meta name="description" content="Thoughts on test-time harness evolution, predictive activation steering margins, and why AI engineering tools need human review checkpoints.">
+  <link rel="canonical" href="https://lucialuka.github.io/blog/insights/beyond-static-models.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <title>Beyond Static Weights: Test-Time Evolution &amp; Honest AI Tools — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Co-design engineering &amp; test-time AI thoughts</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/">Blog</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/insights/">Insights &amp; Opinions</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">Beyond Static Weights</span>
+      </nav>
+    </div>
+
+    <article class="prose">
+      <div class="container-narrow">
+        <header class="prose-header reveal">
+          <div class="eyebrow">Insights &amp; Opinions · AI Systems</div>
+          <h1>Beyond Static Weights: Test-Time Evolution and Honest AI Workflows</h1>
+          <p class="lede">
+            A frozen checkpoint is rarely the end of the story. Whether studying internal steering trajectories, evolving agent harnesses at test time, or building local UI workflows, reliability comes from making structure and boundaries inspectable.
+          </p>
+        </header>
+
+        <div class="prose-body">
+          <h2>1. Static Localization Isn't Control</h2>
+          <p>
+            A recurring theme in interpretability and alignment is finding where a concept lives inside a model and assuming that gives us a clean steering knob. In <em>Predictive Memory Localization</em>, we found why static coordinates aren't enough: knowing where a representation sits doesn't guarantee an intervention direction has a safe operating margin before collateral semantic damage occurs.
+          </p>
+          <p>
+            Treating the intervention path itself as something measurable—and using low-dose causal responses to forecast whether a higher steering strength stays selective or ought to abstain—turns interpretability from passive inspection into a falsifiable systems discipline.
+          </p>
+
+          <h2>2. Evolving the Harness, Not Just the Weights</h2>
+          <p>
+            When weights are frozen at deployment time, the surrounding harness becomes the adaptive surface. In our NeurIPS 2026 Workshop work on <em>Trident</em>, replacing naive whole-prompt rewrites with boundary-aware memory reading, diverse candidate routing, and order-aware insertions improved long-horizon agent decisions precisely because it respected verified past state instead of overwriting everything on every failure.
+          </p>
+
+          <h2>3. Why Tools Need Visible Checkpoints</h2>
+          <p>
+            The exact same principle applies to product engineering. When building Grand Tool (<code>UI-Automation</code>), the temptation with LLM coding agents is to hide everything behind a single "generate app" button. In practice, splitting prompt blueprints, Pencil MCP design exports, visual review, and explicit code generation around a <strong>human checkpoint</strong> creates a much more trustworthy tool: you can audit intermediate artifacts, catch bad layouts early, and decide exactly when to commit to code.
+          </p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. OpenAssembler creator. UCSC Inter-Networking Research Group alumnus.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/Qingyang-Lucas-Fang/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
+    <div class="command-search">
+      <span>⌘</span>
+      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
+      <button type="button" class="command-close">ESC</button>
+    </div>
+    <div id="command-results" class="command-results">
+      <a href="/" data-search="intro"><span>Intro</span><small>Root</small></a>
+      <a href="/projects/" data-search="projects"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
+      <a href="/blog/technical/" data-search="technical"><span>Technical Blog</span><small>3 deep dives</small></a>
+      <a href="/blog/insights/between-the-layers.html" data-search="between layers"><span>Between Abstractions</span><small>Previous essay</small></a>
+      <a href="/connect/" data-search="connect"><span>Connect</span><small>Links</small></a>
+    </div>
+    <p class="command-empty" hidden>No matching route found.</p>
+  </dialog>
+</body>
+</html>
