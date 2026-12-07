@@ -309,6 +309,7 @@ def build_posts() -> list[dict[str, object]]:
             pills = [p.strip() for p in meta.get("pills", "").split(",") if p.strip()]
             body_html = render_markdown(body_md)
             has_viz = "data-viz=" in body_html
+            html_source = meta.get("html_source", "").lower() == "true"
 
             pills_html = "".join(f'<span class="pill">{html.escape(p)}</span>' for p in pills)
             meta_span = f"<span>{html.escape(meta_line)}</span>" if meta_line else ""
@@ -331,6 +332,7 @@ def build_posts() -> list[dict[str, object]]:
                 "nav_label": nav_label,
                 "is_tech": is_tech,
                 "has_viz": has_viz,
+                "html_source": html_source,
                 "body_html": body_html,
                 "meta_html": meta_html,
                 "out_path": branch_dir / f"{slug}.html",
@@ -378,7 +380,9 @@ def build_posts() -> list[dict[str, object]]:
 </body>
 </html>
 """
-        Path(p["out_path"]).write_text(article_html, encoding="utf-8")
+        out_path = Path(p["out_path"])
+        if not (p["html_source"] and out_path.is_file()):
+            out_path.write_text(article_html, encoding="utf-8")
 
     branch_meta = {
         "technical": {
@@ -520,7 +524,7 @@ def build_posts() -> list[dict[str, object]]:
               <span class="pill">Branch 02 · Essays &amp; Perspectives</span>
               <h2 style="margin-top:14px;font-size:30px;">Insights &amp; Opinions</h2>
               <p style="margin-top:10px;">
-                Handwritten essays on engineering in the AI era, probabilistic compounding and abstraction ladders, and why human verification remains non-negotiable.
+                Handwritten essays on AI's effects on engineering, work and employment, and why human verification remains essential.
               </p>
             </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid var(--border);">
@@ -565,4 +569,4 @@ def build_posts() -> list[dict[str, object]]:
 
 if __name__ == "__main__":
     built = build_posts()
-    print(f"Built {len(built)} Markdown blog posts + branch indexes + sitemap.xml")
+    print(f"Built {len(built)} blog entries + branch indexes + sitemap.xml")

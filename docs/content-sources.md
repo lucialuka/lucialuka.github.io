@@ -27,8 +27,9 @@ All numbers (`1.3–5.0×` vs TorchInductor in 19/20 passing cases on `final2-20
 
 ## Blog Authoring & Insights
 
-- Both `blog/technical/*.md` and `blog/insights/*.md` are compiled into static HTML by `scripts/build_blogs.py` (invoked automatically during GitHub Pages deployment).
-- Insights essays (`blog/insights/engineering-in-ai-era.md` and `blog/insights/work-engineer-ai.md`) were supplied directly by the owner and edited lightly for formatting and typography while preserving author voice and claims.
+- Both `blog/technical/*.md` and `blog/insights/*.md` supply the metadata used by `scripts/build_blogs.py` to generate static indexes and the sitemap (the build runs automatically during GitHub Pages deployment).
+- The AGI scenario essay keeps its custom editorial page in `blog/insights/AGI-chaos.html`; `html_source: true` in its Markdown front matter tells the builder to retain that page while listing it with other insights. The Markdown supplies its listing metadata and text source; keep the illustrated HTML page in sync when its essay changes.
+- Insights essays were supplied directly by the owner and edited lightly for formatting and typography while preserving author voice and claims.
 
 ## Typography
 
