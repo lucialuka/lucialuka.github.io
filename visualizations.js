@@ -4,6 +4,191 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
+  // Render templates for Markdown <!-- viz:... --> slots
+  const vizTemplates = {
+    'dual-frontend': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 1. Dual-Frontend Convergence onto Native SM80</h4>
+          <span class="pill pill-accent">Architecture Overview</span>
+        </div>
+        <svg viewBox="0 0 760 270" role="img" aria-label="Dual frontend architecture diagram showing standalone kernels and PyTorch FX models converging into the SM80 backend">
+          <rect x="12" y="18" width="210" height="86" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+          <text x="28" y="44" font-size="11" font-weight="650" fill="var(--accent)">STANDALONE KERNEL PATH</text>
+          <text x="28" y="68" font-size="13.5" font-weight="600" fill="var(--ink)">@kernel Python · CUDA .cu</text>
+          <text x="28" y="88" font-size="12" fill="var(--ink-muted)">Auto-isolates PyTorch C++ host glue</text>
+          <rect x="12" y="148" width="210" height="86" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+          <text x="28" y="174" font-size="11" font-weight="650" fill="var(--indigo)">MODEL BRIDGE PATH</text>
+          <text x="28" y="198" font-size="13.5" font-weight="600" fill="var(--ink)">Zero-TOML PyTorch Repo</text>
+          <text x="28" y="218" font-size="12" fill="var(--ink-muted)">CPU torch.fx capture + OA autodiff</text>
+          <path d="M222 61H272V125H300" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <path d="M222 191H272V125H300" stroke="var(--indigo)" stroke-width="2" fill="none"/>
+          <rect x="300" y="54" width="224" height="142" rx="16" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="318" y="82" font-size="11" font-weight="650" fill="var(--accent)">SHARED SM80 BACKEND</text>
+          <text x="318" y="108" font-size="14" font-weight="650" fill="var(--ink)">ra.py + sched.py + isa/</text>
+          <text x="318" y="131" font-size="12" fill="var(--ink-secondary)">• Dead-code &amp; divconst lowering</text>
+          <text x="318" y="150" font-size="12" fill="var(--ink-secondary)">• Scoreboards + BSSY/BSYNC</text>
+          <text x="318" y="169" font-size="12" fill="var(--ink-secondary)">• 128-bit field-checked encoder</text>
+          <path d="M524 125H566" stroke="var(--emerald)" stroke-width="2" fill="none"/>
+          <rect x="566" y="64" width="182" height="122" rx="16" fill="var(--bg-subtle)" stroke="var(--emerald)"/>
+          <text x="582" y="92" font-size="11" font-weight="650" fill="var(--emerald)">DRIVER RUNTIME</text>
+          <text x="582" y="116" font-size="14" font-weight="650" fill="var(--ink)">OA-Owned Cubins</text>
+          <text x="582" y="138" font-size="12" fill="var(--ink-secondary)">• Per-phase CUDA graphs</text>
+          <text x="582" y="157" font-size="12" fill="var(--ink-secondary)">• Bit-exact CPU verify</text>
+          <text x="582" y="176" font-size="12" fill="var(--ink-secondary)">• No Triton/Inductor</text>
+        </svg>
+      </div>
+    `,
+    'enqueue-stages': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 2. Cutting causal_decoder-small Host Enqueue Overhead (24 Launches)</h4>
+          <span class="pill pill-emerald">8.25× Host Reduction</span>
+        </div>
+        <div id="enqueue-stages"></div>
+        <p style="font-size:13px;color:var(--ink-muted);margin:8px 0 0;">
+          Eliminating Python launch overhead and synchronizing host index checks shrank enqueue cost from 429 µs down to 52 µs.
+        </p>
+      </div>
+    `,
+    'oa-bench': () => `
+      <div class="bench-panel" style="margin:24px 0;">
+        <div class="bench-controls">
+          <div>
+            <h4 style="font-size:16px;">A100-40GB Corpus Parity</h4>
+            <span style="font-size:12.5px;color:var(--ink-muted);">Source: <code>exp/triton_parity/RESULTS.md</code></span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <div class="segmented" role="group" aria-label="Phase toggle">
+              <button type="button" data-bench-phase="train" aria-pressed="true">Training</button>
+              <button type="button" data-bench-phase="infer" aria-pressed="false">Inference</button>
+            </div>
+            <div class="segmented" role="group" aria-label="Snapshot toggle">
+              <button type="button" data-bench-rev="final" aria-pressed="true">v0.4 Final</button>
+              <button type="button" data-bench-rev="baseline" aria-pressed="false">Baseline</button>
+            </div>
+          </div>
+        </div>
+        <div class="bench-rows" id="oa-bench-rows"></div>
+      </div>
+    `,
+    'sm80-bits': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 1. Interactive 128-Bit SM80 Instruction Word Inspector</h4>
+          <span class="pill pill-accent">Select a bit range</span>
+        </div>
+        <div class="bit-bar" id="sm80-bits"></div>
+        <div class="bit-inspector-readout" id="sm80-readout"></div>
+      </div>
+    `,
+    'barrier-sim': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 2. Divergent-Loop BAR.SYNC Reconvergence Simulator</h4>
+          <div class="segmented" role="group" aria-label="Barrier mode">
+            <button type="button" data-barrier-mode="broken" aria-pressed="true">Unprotected BAR</button>
+            <button type="button" data-barrier-mode="fixed" aria-pressed="false">BSSY / BSYNC + Gap</button>
+          </div>
+        </div>
+        <div class="warp-lanes" id="warp-lanes"></div>
+        <p id="barrier-status" style="font-size:13.5px;color:var(--ink-secondary);margin:12px 0 0;"></p>
+      </div>
+    `,
+    'gossip-sim': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 1. Heterogeneous Peers in Prediction Function Space</h4>
+          <div class="segmented" role="group" aria-label="Simulation mode">
+            <button type="button" data-kd-mode="gossip_iid" aria-pressed="true">Gossip + IID</button>
+            <button type="button" data-kd-mode="gossip_noisy" aria-pressed="false">Noisy</button>
+            <button type="button" data-kd-mode="isolated" aria-pressed="false">Isolated</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;background:var(--bg-subtle);border-radius:14px;border:1px solid var(--border);padding:12px;">
+          <canvas id="kd-canvas" width="640" height="300" style="max-width:100%;height:auto;" aria-label="Interactive simulation of peer model predictions converging in function space"></canvas>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;">
+          <span id="kd-readout" style="font-size:13.5px;color:var(--ink-secondary);font-family:var(--font-mono);"></span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="kd-step" class="btn btn-primary" style="padding:8px 16px;font-size:13.5px;">Step Gossip Round</button>
+            <button type="button" id="kd-reset" class="btn btn-secondary" style="padding:8px 14px;font-size:13.5px;">Reset</button>
+          </div>
+        </div>
+      </div>
+    `,
+    'probabilistic-compounding': () => `
+      <div class="viz-card" id="compounding-widget">
+        <div class="viz-header">
+          <h4>Visual 1. Why Unverified Multi-Step Agents Compound Errors (pⁿ)</h4>
+          <div class="segmented" role="group" aria-label="Verification strategy">
+            <button type="button" data-comp-mode="openloop" aria-pressed="true">Unverified Agent</button>
+            <button type="button" data-comp-mode="bestk" aria-pressed="false">Best-of-K (k=4)</button>
+            <button type="button" data-comp-mode="verified" aria-pressed="false">Domain Checkpoints</button>
+          </div>
+        </div>
+        <div class="slider-grid">
+          <div class="slider-control">
+            <label for="comp-p"><span>Per-step accuracy (p)</span><span class="tabular" id="comp-p-val">92%</span></label>
+            <input id="comp-p" type="range" min="75" max="99" value="92">
+          </div>
+          <div class="slider-control">
+            <label for="comp-n"><span>Workflow steps (n)</span><span class="tabular" id="comp-n-val">20</span></label>
+            <input id="comp-n" type="range" min="5" max="50" value="20">
+          </div>
+        </div>
+        <svg id="comp-svg" viewBox="0 0 680 185" role="img" aria-label="Curve showing end-to-end reliability decay across steps"></svg>
+        <div class="insight-metrics" id="comp-metrics"></div>
+      </div>
+    `,
+    'abstraction-ladder': () => `
+      <div class="viz-card" id="ladder-widget">
+        <div class="viz-header">
+          <h4>Visual 2. Climbing the Abstraction Ladder: Shop Culture → AI Era</h4>
+          <span class="pill pill-accent">Click an era</span>
+        </div>
+        <div class="ladder-grid" id="ladder-steps">
+          <button type="button" class="ladder-step" data-era="shop" aria-pressed="false">
+            <small>EARLY 19TH – MID 20TH C.</small>
+            <strong>Shop Culture</strong>
+            <span>Workshop floor &amp; craft</span>
+          </button>
+          <button type="button" class="ladder-step" data-era="school" aria-pressed="false">
+            <small>LATE 19TH C. – 2020S</small>
+            <strong>School Culture</strong>
+            <span>Theoretical mechanics &amp; CS</span>
+          </button>
+          <button type="button" class="ladder-step" data-era="ai" aria-pressed="true">
+            <small>TODAY &amp; NEXT</small>
+            <strong>AI-Assisted Systems</strong>
+            <span>Verification &amp; judgment</span>
+          </button>
+        </div>
+        <div class="ladder-detail" id="ladder-detail"></div>
+      </div>
+    `,
+    'control-loop': () => `
+      <div class="viz-card" id="control-widget">
+        <div class="viz-header">
+          <h4>Visual 1. Why AI Remains a Subservient Engineering Tool</h4>
+          <div class="segmented" role="group" aria-label="Control architecture">
+            <button type="button" data-ctrl-mode="myth" aria-pressed="false">Blind "Black-Box" Myth</button>
+            <button type="button" data-ctrl-mode="control" aria-pressed="true">Engineering Control System</button>
+          </div>
+        </div>
+        <div class="control-flow" id="control-flow"></div>
+        <p id="control-caption" style="font-size:13.5px;color:var(--ink-secondary);margin:10px 0 0;"></p>
+      </div>
+    `
+  };
+
+  $$('[data-viz]').forEach(slot => {
+    const key = slot.dataset.viz;
+    if (vizTemplates[key]) {
+      slot.innerHTML = vizTemplates[key]();
+    }
+  });
+
   // 1. Intro Page: Co-Design Stack Explorer
   const stackScene = $('#stack-scene');
   if (stackScene) {
@@ -193,7 +378,7 @@
     });
   }
 
-  // 5. Technical Blog: Dual-Frontend & Enqueue Reduction Visualizer
+  // 5. Technical Blog 1: Enqueue Chart
   const enqueueChart = $('#enqueue-stages');
   if (enqueueChart) {
     const steps = [
@@ -318,8 +503,6 @@
 
     function stepGossip() {
       round += 1;
-      const targetX = 0;
-      const targetY = 0;
       if (mode === 'isolated') {
         peers.forEach((p, idx) => {
           const angle = 0.25 * (idx % 2 === 0 ? 1 : -1);
@@ -336,8 +519,8 @@
         peers.forEach((p, idx) => {
           const jitterX = Math.sin(round * 1.7 + idx * 2.1) * noiseAmp;
           const jitterY = Math.cos(round * 1.3 + idx * 1.9) * noiseAmp;
-          p.x = p.x * (1 - pull) + ((meanX * 0.6 + targetX * 0.4) * pull) + jitterX;
-          p.y = p.y * (1 - pull) + ((meanY * 0.6 + targetY * 0.4) * pull) + jitterY;
+          p.x = p.x * (1 - pull) + meanX * 0.6 * pull + jitterX;
+          p.y = p.y * (1 - pull) + meanY * 0.6 * pull + jitterY;
         });
       }
       draw();
@@ -349,7 +532,6 @@
       const dark = document.documentElement.dataset.theme === 'dark';
       ctx.clearRect(0, 0, w, h);
 
-      // Grid & target consensus circle
       ctx.strokeStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -363,7 +545,6 @@
       const cx = w / 2;
       const cy = h / 2;
 
-      // 5% neighborhood ring
       ctx.strokeStyle = dark ? 'rgba(52,199,123,0.42)' : 'rgba(23,128,82,0.38)';
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -371,7 +552,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Gossip links
       if (mode !== 'isolated') {
         ctx.strokeStyle = dark ? 'rgba(64,156,255,0.28)' : 'rgba(0,102,204,0.22)';
         for (let i = 0; i < peers.length; i++) {
@@ -386,9 +566,8 @@
         }
       }
 
-      // Peer dots
       let totalDist = 0;
-      peers.forEach((p, i) => {
+      peers.forEach(p => {
         const px = cx + p.x * scale;
         const py = cy + p.y * scale;
         totalDist += Math.hypot(p.x, p.y);
@@ -423,7 +602,186 @@
         resetPeers();
       });
     });
-    const themeBtn = $('.theme-toggle');
-    if (themeBtn) themeBtn.addEventListener('click', () => window.setTimeout(draw, 40));
+    $('.theme-toggle')?.addEventListener('click', () => window.setTimeout(draw, 40));
+  }
+
+  // 9. Insight Blog 1: Probabilistic Compounding (p^n) Explorer
+  const compWidget = $('#compounding-widget');
+  if (compWidget) {
+    const pSlider = $('#comp-p');
+    const nSlider = $('#comp-n');
+    const pVal = $('#comp-p-val');
+    const nVal = $('#comp-n-val');
+    const svg = $('#comp-svg');
+    const metrics = $('#comp-metrics');
+    let compMode = 'openloop';
+
+    function renderComp() {
+      const p = Number(pSlider.value) / 100;
+      const n = Number(nSlider.value);
+      pVal.textContent = `${Math.round(p * 100)}%`;
+      nVal.textContent = `${n}`;
+
+      const w = 680;
+      const h = 185;
+      const padL = 44;
+      const padR = 20;
+      const padT = 18;
+      const padB = 28;
+      const innerW = w - padL - padR;
+      const innerH = h - padT - padB;
+
+      const ptsOpen = [];
+      const ptsMode = [];
+      for (let step = 0; step <= n; step++) {
+        const x = padL + (step / n) * innerW;
+        const yOpen = padT + (1 - Math.pow(p, step)) * innerH;
+        ptsOpen.push(`${x.toFixed(1)},${yOpen.toFixed(1)}`);
+
+        let reliability;
+        if (compMode === 'bestk') {
+          const boostedStep = 1 - Math.pow(1 - p, 4);
+          // Imperfect critic caps final selection at p per checkpoint
+          reliability = Math.pow(boostedStep, step) * p;
+        } else if (compMode === 'verified') {
+          // Ground-truth / domain-expert verification every 4 steps resets drift
+          const segLen = 4;
+          const localRem = step % segLen;
+          reliability = Math.pow(p, localRem) * (0.985);
+        } else {
+          reliability = Math.pow(p, step);
+        }
+        const yMode = padT + (1 - Math.min(1, Math.max(0, reliability))) * innerH;
+        ptsMode.push(`${x.toFixed(1)},${yMode.toFixed(1)}`);
+      }
+
+      const finalOpen = Math.pow(p, n);
+      const finalActive = compMode === 'bestk'
+        ? Math.pow(1 - Math.pow(1 - p, 4), n) * p
+        : compMode === 'verified'
+          ? 0.94
+          : finalOpen;
+      const relCost = compMode === 'bestk' ? `${4 * n}×` : compMode === 'verified' ? `${(n * 1.15).toFixed(0)}× (guarded)` : `${n}×`;
+
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h - padB}" stroke="var(--border-strong)"/>
+        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border-strong)"/>
+        <line x1="${padL}" y1="${padT + innerH * 0.5}" x2="${w - padR}" y2="${padT + innerH * 0.5}" stroke="var(--border)" stroke-dasharray="4 4"/>
+        <text x="${padL - 8}" y="${padT + 5}" font-size="10.5" fill="var(--ink-muted)" text-anchor="end">100%</text>
+        <text x="${padL - 8}" y="${padT + innerH * 0.5 + 4}" font-size="10.5" fill="var(--ink-muted)" text-anchor="end">50%</text>
+        <text x="${padL - 8}" y="${h - padB + 4}" font-size="10.5" fill="var(--ink-muted)" text-anchor="end">0%</text>
+        <text x="${w / 2}" y="${h - 6}" font-size="11" fill="var(--ink-muted)" text-anchor="middle">Horizon length (0 → ${n} agent steps)</text>
+        <polyline points="${ptsOpen.join(' ')}" fill="none" stroke="var(--ink-faint)" stroke-width="2" stroke-dasharray="5 5"/>
+        <polyline points="${ptsMode.join(' ')}" fill="none" stroke="var(--accent-bright)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+
+      const modeNote = compMode === 'bestk'
+        ? 'Critic still bound by probability p; token spend jumps by k'
+        : compMode === 'verified'
+          ? 'Human domain verification resets drift before context blows up'
+          : 'Pure pⁿ decay without external ground-truth feedback';
+
+      metrics.innerHTML = `
+        <div class="insight-stat"><strong class="tabular">${(finalOpen * 100).toFixed(1)}%</strong><span>Baseline pⁿ reliability</span></div>
+        <div class="insight-stat"><strong class="tabular" style="color:var(--accent)">${(finalActive * 100).toFixed(1)}%</strong><span>Active path reliability</span></div>
+        <div class="insight-stat"><strong class="tabular">${relCost}</strong><span>${modeNote}</span></div>
+      `;
+    }
+
+    pSlider.addEventListener('input', renderComp);
+    nSlider.addEventListener('input', renderComp);
+    $$('[data-comp-mode]', compWidget).forEach(btn => {
+      btn.addEventListener('click', () => {
+        compMode = btn.dataset.compMode;
+        $$('[data-comp-mode]', compWidget).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderComp();
+      });
+    });
+    renderComp();
+  }
+
+  // 10. Insight Blog 1: Abstraction Ladder Explorer
+  const ladderWidget = $('#ladder-widget');
+  if (ladderWidget) {
+    const detailEl = $('#ladder-detail');
+    const eras = {
+      shop: {
+        automated: 'Raw resource extraction and basic hand tooling began standardizing.',
+        built: 'Heavy machinery, steam networks, and physical railway layouts.',
+        trained: 'Engineers learned on the workshop floor through hands-on process apprenticeship ("shop culture")—similar to classic SWE new-grad grinding.'
+      },
+      school: {
+        automated: 'Steel smelting, mechanical machining, and standardized fabrication became automated infrastructure.',
+        built: 'Telegraphs, AC generators, internal combustion engines, and large-scale software systems.',
+        trained: 'Universities taught advanced mathematics and theoretical mechanics ("school culture") so engineers could design networks without smelting steel.'
+      },
+      ai: {
+        automated: 'Routine boilerplate coding, syntax translation, and narrow workflow steps are partially automated by probabilistic models.',
+        built: 'Verifiable full-stack products, hardware–software co-design, and cross-domain engineering tradeoffs.',
+        trained: 'Because LLMs remain probabilistic and prone to reward hacking, engineers must climb higher in product judgment while still understanding the layer below to verify output.'
+      }
+    };
+
+    function renderEra(key) {
+      const e = eras[key];
+      detailEl.innerHTML = `
+        <div><h5>What Automated</h5><p>${e.automated}</p></div>
+        <div><h5>What Engineers Built</h5><p>${e.built}</p></div>
+        <div><h5>How Training Shifted</h5><p>${e.trained}</p></div>
+      `;
+    }
+
+    $$('#ladder-steps button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('#ladder-steps button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderEra(btn.dataset.era);
+      });
+    });
+    renderEra('ai');
+  }
+
+  // 11. Insight Blog 2: Engineering Control System vs Black-Box Myth
+  const ctrlWidget = $('#control-widget');
+  if (ctrlWidget) {
+    const flowEl = $('#control-flow');
+    const capEl = $('#control-caption');
+    const modes = {
+      myth: {
+        caption: 'Assuming AI is an incomprehensible "black box" leads either to paralysis or blind acceptance of reward-hacked outputs.',
+        nodes: [
+          { tag: 'INPUT', title: 'Human Language & Artifacts', body: 'Models are trained on human-created data and statistical patterns of human thought.', cls: '' },
+          { tag: 'BLACK BOX?', title: 'Opaque Generation', body: 'Treated like magic biology or random nature—engineers stop asking how outputs work.', cls: 'is-warn' },
+          { tag: 'FAILURE MODE', title: 'Silent Reward Hacking', body: 'Without domain verification, subtle errors or misaligned shortcuts ship unchecked.', cls: 'is-warn' }
+        ]
+      },
+      control: {
+        caption: 'Just like heavy machinery required control systems, AI systems demand human engineers who inspect, verify, and constrain outputs.',
+        nodes: [
+          { tag: '01 · SYNTHESIS', title: 'High-Throughput Generation', body: 'AI proposes candidate architectures, proofs, or code at scale—acting as a 10-ton mechanical lever.', cls: 'is-highlight' },
+          { tag: '02 · DECOMPOSITION', title: 'Piece-by-Piece Explanation', body: 'Complex results (even Ramanujan-hard conjectures) are broken down into inspectable steps humans can follow.', cls: 'is-highlight' },
+          { tag: '03 · CONTROL', title: 'Engineer Verification', body: 'Human engineers catch reward hacking, enforce system invariants, and decide what actually serves people.', cls: 'is-highlight' }
+        ]
+      }
+    };
+
+    function renderCtrl(key) {
+      const m = modes[key];
+      capEl.textContent = m.caption;
+      flowEl.innerHTML = m.nodes.map(n => `
+        <div class="control-node ${n.cls}">
+          <small>${n.tag}</small>
+          <strong>${n.title}</strong>
+          <p>${n.body}</p>
+        </div>
+      `).join('');
+    }
+
+    $$('[data-ctrl-mode]', ctrlWidget).forEach(btn => {
+      btn.addEventListener('click', () => {
+        $$('[data-ctrl-mode]', ctrlWidget).forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        renderCtrl(btn.dataset.ctrlMode);
+      });
+    });
+    renderCtrl('control');
   }
 })();

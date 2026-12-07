@@ -1599,6 +1599,202 @@ p {
   color: var(--ink-muted);
 }
 
+.prose-body blockquote {
+  margin: 22px 0;
+  padding: 16px 22px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border-left: 3px solid var(--accent);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.prose-body blockquote p {
+  margin: 0;
+  color: var(--ink);
+}
+
+/* ---------- Insight Interactive Visualizations ---------- */
+
+.slider-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.slider-control {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.slider-control label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.slider-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-bright);
+  cursor: pointer;
+}
+
+.insight-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.insight-stat {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.insight-stat strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.insight-stat span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.ladder-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.ladder-step {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  text-align: left;
+  transition: transform 0.25s var(--ease-spring), border-color 0.25s var(--ease-fluid), background-color 0.25s var(--ease-fluid);
+}
+
+.ladder-step:hover {
+  transform: translateY(-2px);
+}
+
+.ladder-step[aria-pressed="true"] {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.ladder-step small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.ladder-step strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.ladder-step span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+.ladder-detail {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ladder-detail h5 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.ladder-detail p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.control-flow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.control-node {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.control-node.is-highlight {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.control-node.is-warn {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+}
+
+.control-node small {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.control-node strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.control-node p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
 /* ---------- Command Dialog ---------- */
 
 .command-dialog {
@@ -1751,7 +1947,12 @@ p {
   .exp-metrics,
   .awards-grid,
   .pipeline-grid,
-  .footer-grid {
+  .footer-grid,
+  .slider-grid,
+  .insight-metrics,
+  .ladder-grid,
+  .ladder-detail,
+  .control-flow {
     grid-template-columns: 1fr;
   }
   .article-row {
