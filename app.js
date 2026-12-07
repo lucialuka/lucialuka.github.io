@@ -71,6 +71,8 @@ if (menuToggle && mobileNav) {
 // Desktop Blog dropdown hover-bridge & grace timer
 $$('.nav-branch').forEach(branch => {
   let closeTimer = null;
+  const trigger = $('.nav-link', branch);
+  const dropdown = $('.nav-dropdown', branch);
   const open = () => {
     if (closeTimer) {
       window.clearTimeout(closeTimer);
@@ -82,10 +84,15 @@ $$('.nav-branch').forEach(branch => {
     if (closeTimer) window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       branch.classList.remove('is-open');
-    }, 220);
+    }, 320);
   };
-  branch.addEventListener('mouseenter', open);
+  [branch, trigger, dropdown].forEach(el => {
+    if (!el) return;
+    el.addEventListener('mouseenter', open);
+    el.addEventListener('mousemove', open);
+  });
   branch.addEventListener('mouseleave', scheduleClose);
+  if (dropdown) dropdown.addEventListener('mouseleave', scheduleClose);
   branch.addEventListener('focusin', open);
   branch.addEventListener('focusout', event => {
     if (!branch.contains(event.relatedTarget)) scheduleClose();

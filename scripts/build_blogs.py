@@ -246,7 +246,7 @@ def render_markdown(md: str) -> str:
 
 
 def page_head(title: str, description: str, canonical: str, with_viz: bool = False) -> str:
-    viz_tag = '\n  <script src="/visualizations.js" defer></script>' if with_viz else ""
+    viz_tag = '\n  <script src="/visualizations.js?v=20261207b" defer></script>' if with_viz else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -258,8 +258,8 @@ def page_head(title: str, description: str, canonical: str, with_viz: bool = Fal
   <meta name="description" content="{html.escape(description, quote=True)}">
   <link rel="canonical" href="{html.escape(canonical, quote=True)}">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="/app.js" defer></script>{viz_tag}
+  <link rel="stylesheet" href="/styles.css?v=20261207b">
+  <script src="/app.js?v=20261207b" defer></script>{viz_tag}
   <title>{html.escape(title)}</title>
 </head>"""
 
