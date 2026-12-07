@@ -246,7 +246,7 @@ def render_markdown(md: str) -> str:
 
 
 def page_head(title: str, description: str, canonical: str, with_viz: bool = False) -> str:
-    viz_tag = '\n  <script src="/visualizations.js?v=20261207b" defer></script>' if with_viz else ""
+    viz_tag = '\n  <script src="/visualizations.js?v=20261207c" defer></script>' if with_viz else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -309,7 +309,6 @@ def build_posts() -> list[dict[str, object]]:
             pills = [p.strip() for p in meta.get("pills", "").split(",") if p.strip()]
             body_html = render_markdown(body_md)
             has_viz = "data-viz=" in body_html
-            html_source = meta.get("html_source", "").lower() == "true"
 
             pills_html = "".join(f'<span class="pill">{html.escape(p)}</span>' for p in pills)
             meta_span = f"<span>{html.escape(meta_line)}</span>" if meta_line else ""
@@ -332,7 +331,6 @@ def build_posts() -> list[dict[str, object]]:
                 "nav_label": nav_label,
                 "is_tech": is_tech,
                 "has_viz": has_viz,
-                "html_source": html_source,
                 "body_html": body_html,
                 "meta_html": meta_html,
                 "out_path": branch_dir / f"{slug}.html",
@@ -380,9 +378,7 @@ def build_posts() -> list[dict[str, object]]:
 </body>
 </html>
 """
-        out_path = Path(p["out_path"])
-        if not (p["html_source"] and out_path.is_file()):
-            out_path.write_text(article_html, encoding="utf-8")
+        Path(p["out_path"]).write_text(article_html, encoding="utf-8")
 
     branch_meta = {
         "technical": {

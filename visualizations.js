@@ -179,6 +179,97 @@
         <div class="control-flow" id="control-flow"></div>
         <p id="control-caption" style="font-size:13.5px;color:var(--ink-secondary);margin:10px 0 0;"></p>
       </div>
+    `,
+    'agi-displacement': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 1. A 58% Displacement Scenario</h4>
+          <span class="pill">Author's estimates</span>
+        </div>
+        <svg viewBox="0 0 760 286" width="100%" style="height:auto" role="img" aria-label="Scenario estimates as a share of the total workforce: Great Depression unemployment 25 percent, white-collar displacement contributes 42 percentage points, blue-collar displacement contributes 16 points, combined estimate 58 percent.">
+          <g stroke="var(--border)" stroke-dasharray="3 5">
+            <line x1="230" y1="32" x2="230" y2="236"/><line x1="355" y1="32" x2="355" y2="236"/>
+            <line x1="480" y1="32" x2="480" y2="236"/><line x1="605" y1="32" x2="605" y2="236"/>
+          </g>
+          <g font-family="var(--font-mono)" font-size="11" fill="var(--ink-muted)" text-anchor="middle">
+            <text x="230" y="256">0%</text><text x="355" y="256">20%</text><text x="480" y="256">40%</text><text x="605" y="256">60%</text>
+          </g>
+          <g font-family="var(--font-sans)" font-size="13" fill="var(--ink-secondary)">
+            <text x="12" y="58">Great Depression peak</text><text x="12" y="108">White-collar contribution</text>
+            <text x="12" y="158">Blue-collar contribution</text><text x="12" y="208" font-weight="700" fill="var(--ink)">Combined estimate</text>
+          </g>
+          <rect x="230" y="42" width="156" height="22" rx="7" fill="var(--indigo)"/>
+          <rect x="230" y="92" width="262.5" height="22" rx="7" fill="var(--accent-bright)"/>
+          <rect x="230" y="142" width="100" height="22" rx="7" fill="var(--accent-bright)" opacity=".62"/>
+          <rect x="230" y="192" width="362.5" height="22" rx="7" fill="var(--accent)"/>
+          <g font-family="var(--font-mono)" font-size="12" font-weight="650" fill="var(--ink)">
+            <text x="396" y="58">25%</text><text x="502" y="108">42 pts</text><text x="340" y="158">16 pts</text><text x="602" y="208">58%</text>
+          </g>
+          <text x="230" y="278" font-family="var(--font-sans)" font-size="11" fill="var(--ink-muted)">Sector contributions use the essay's assumptions: 60% white-collar × 70%, and 40% blue-collar × 40%.</text>
+        </svg>
+        <p style="font-size:13px;color:var(--ink-muted);margin:4px 0 0;">The 58% figure is a scenario estimate in this essay, compared with a historical unemployment rate.</p>
+      </div>
+    `,
+    'agi-barter-loop': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 2. The Barter and Currency Loop</h4>
+          <span class="pill">Conceptual scenario</span>
+        </div>
+        <svg viewBox="0 0 760 390" width="100%" style="height:auto" role="img" aria-label="A six-step conceptual loop: companies deploy AI, layoffs reduce labor income, currency weakens, people return to barter, currency re-emerges, then compute-backed AI undercuts human labor again. A compute wall separates displaced workers from access to AI.">
+          <defs><marker id="agi-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--ink-muted)"/></marker></defs>
+          <g fill="none" stroke="var(--ink-muted)" stroke-width="1.8" marker-end="url(#agi-arrow)">
+            <path d="M240 55h30"/><path d="M490 55h30"/><path d="M630 90v190"/>
+            <path d="M520 325h-30"/><path d="M270 325h-30"/><path d="M130 290V100"/>
+          </g>
+          <g stroke-width="1.3">
+            <rect x="20" y="20" width="220" height="70" rx="14" fill="var(--bg-subtle)" stroke="var(--accent)"/>
+            <rect x="270" y="20" width="220" height="70" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+            <rect x="520" y="20" width="220" height="70" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+            <rect x="520" y="290" width="220" height="70" rx="14" fill="var(--bg-subtle)" stroke="var(--indigo)"/>
+            <rect x="270" y="290" width="220" height="70" rx="14" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>
+            <rect x="20" y="290" width="220" height="70" rx="14" fill="var(--bg-subtle)" stroke="var(--accent)"/>
+          </g>
+          <g font-family="var(--font-sans)" text-anchor="middle">
+            <g fill="var(--ink)"><text x="130" y="49" font-size="14" font-weight="700">1 · Deploy AI</text><text x="380" y="49" font-size="14" font-weight="700">2 · Mass layoffs</text><text x="630" y="49" font-size="14" font-weight="700">3 · Currency weakens</text><text x="630" y="319" font-size="14" font-weight="700">4 · Barter</text><text x="380" y="319" font-size="14" font-weight="700">5 · Currency returns</text><text x="130" y="319" font-size="14" font-weight="700">6 · AI undercuts labor</text></g>
+            <g fill="var(--ink-muted)" font-size="11.5"><text x="130" y="70">Automate core roles</text><text x="380" y="70">Labor income falls</text><text x="630" y="70">Less wage spending</text><text x="630" y="340">Trade physical basics</text><text x="380" y="340">Markets try to restart</text><text x="130" y="340">Compute-backed output wins</text></g>
+          </g>
+          <text x="380" y="176" text-anchor="middle" font-family="var(--font-sans)" font-size="18" font-weight="700" fill="var(--accent)">The compute wall</text>
+          <text x="380" y="199" text-anchor="middle" font-family="var(--font-sans)" font-size="12" fill="var(--ink-secondary)">Displaced workers may lack capital</text>
+          <text x="380" y="217" text-anchor="middle" font-family="var(--font-sans)" font-size="12" fill="var(--ink-secondary)">to access the tools replacing their work.</text>
+        </svg>
+        <p style="font-size:13px;color:var(--ink-muted);margin:4px 0 0;">This diagram summarizes the essay's proposed feedback loop; it is a scenario, not a forecast.</p>
+      </div>
+    `,
+    'agi-malthusian-trap': () => `
+      <div class="viz-card">
+        <div class="viz-header">
+          <h4>Fig 3. A Conceptual Malthusian Trap</h4>
+          <span class="pill">Illustrative trajectories</span>
+        </div>
+        <svg viewBox="0 0 760 330" width="100%" style="height:auto" role="img" aria-label="Conceptual comparison: historically, labor demand may rebound after a population shock; in the essay's AI-era scenario, autonomous compute expands while human labor demand remains low after a shock.">
+          <rect x="12" y="16" width="356" height="270" rx="14" fill="var(--bg-subtle)" stroke="var(--border)"/>
+          <rect x="392" y="16" width="356" height="270" rx="14" fill="var(--bg-subtle)" stroke="var(--border)"/>
+          <g font-family="var(--font-sans)" font-size="14" font-weight="700" fill="var(--ink)">
+            <text x="30" y="44">Historical cycle</text><text x="410" y="44">AI-era scenario</text>
+          </g>
+          <g stroke="var(--border-strong)" stroke-width="1">
+            <path d="M48 238H342M48 76V238"/><path d="M428 238H722M428 76V238"/>
+          </g>
+          <path d="M58 138 132 145 182 216 238 168 326 112" fill="none" stroke="var(--indigo)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M438 150 510 134 586 101 706 69" fill="none" stroke="var(--indigo)" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+          <path d="M438 150 510 220 706 226" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <g font-family="var(--font-sans)" font-size="11.5" fill="var(--ink-muted)">
+            <text x="60" y="267">Before shock</text><text x="176" y="267" text-anchor="middle">Shock</text><text x="330" y="267" text-anchor="end">Recovery</text>
+            <text x="440" y="267">Before shock</text><text x="576" y="267" text-anchor="middle">Shock</text><text x="710" y="267" text-anchor="end">After shock</text>
+            <text x="324" y="96" text-anchor="end" fill="var(--indigo)">Labor demand rebounds</text>
+            <text x="710" y="61" text-anchor="end" fill="var(--indigo)">Autonomous compute</text>
+            <text x="710" y="218" text-anchor="end" fill="var(--accent)">Human labor demand stays low</text>
+          </g>
+          <text x="380" y="315" text-anchor="middle" font-family="var(--font-sans)" font-size="11.5" fill="var(--ink-muted)">Conceptual trajectories, not an empirical forecast</text>
+        </svg>
+        <p style="font-size:13px;color:var(--ink-muted);margin:4px 0 0;">The comparison captures the essay's concern that a population shock may not restore labor demand if compute can keep expanding.</p>
+      </div>
     `
   };
 
