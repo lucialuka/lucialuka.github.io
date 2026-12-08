@@ -9,8 +9,8 @@
   <meta name="description" content="Projects by Lucas Fang: OpenAssembler native NVIDIA SM80 SASS/cubin compiler and Grand Tool (UI-Automation) MCP design workflow.">
   <link rel="canonical" href="https://lucialuka.github.io/projects/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=20261207b">
-  <script src="/app.js?v=20261207b" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=20261208a">
+  <script src="/app.js?v=20261208a" defer></script>
   <script src="/visualizations.js?v=20261207b" defer></script>
   <title>Projects — Lucas Fang</title>
 </head>
@@ -87,7 +87,7 @@
             <div>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                 <span class="pill pill-accent">Primary Project · v0.4.0</span>
-                <span class="pill tabular">234 Stars · 24 Forks</span>
+                <span class="pill tabular">Open Source · Apache 2.0</span>
                 <span class="pill">SM80 / A100 · Apache 2.0</span>
               </div>
               <h2 style="font-size:clamp(30px,4vw,44px);">OpenAssembler</h2>
@@ -111,8 +111,8 @@
               <span>causal_decoder forward enqueue (down from 429 µs)</span>
             </div>
             <div class="stat-cell">
-              <strong class="tabular">5,461</strong>
-              <span>Passing repository tests (Dec 3 snapshot)</span>
+              <strong class="tabular">5,677</strong>
+              <span>Passing repository tests</span>
             </div>
           </div>
 
@@ -193,6 +193,24 @@ openassembler&gt; compile /path/to/repo --backend modal --verify</code></pre>
               </ul>
             </div>
           </div>
+
+          <section class="oa-explorer-section" aria-labelledby="oa-explorer-title">
+            <div class="oa-explorer-heading">
+              <div class="eyebrow">Interactive Research Explorer</div>
+              <h3 id="oa-explorer-title">Explore the compiler, A100 results, and SM80 details.</h3>
+              <p>Browse the pipeline, measured hardware research, instruction layout, and documentation map from one place.</p>
+            </div>
+            <div class="oa-explorer-frame-wrap">
+              <iframe
+                id="oa-explorer-frame"
+                src="/projects/openassembler-explorer.html"
+                title="OpenAssembler architecture, A100 research, and SM80 documentation explorer"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                style="height:760px"
+              ></iframe>
+            </div>
+          </section>
         </article>
 
         <!-- MINOR PROJECT: Grand Tool / UI-Automation -->

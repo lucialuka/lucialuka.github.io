@@ -6,18 +6,17 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbfbfd">
   <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
-  <meta name="description" content="Lucas Fang (Qingyang Fang) — Hardware–Software Co-Design Engineer building GPU compilers, decentralized ML theory, and reproducible systems.">
+  <meta name="description" content="Qingyang (Lucas) Fang is a computer engineering student working across full-stack software, AI infrastructure, MLOps, and hardware design.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Lucas Fang — Hardware–Software Co-Design">
-  <meta property="og:description" content="Intro, OpenAssembler, engineering writing, and research by Lucas Qingyang Fang.">
+  <meta property="og:title" content="Lucas Fang — Software, AI &amp; Hardware">
+  <meta property="og:description" content="Meet Qingyang (Lucas) Fang: computer engineering student, OpenAssembler creator, and builder across software, AI systems, and hardware.">
   <meta property="og:url" content="https://lucialuka.github.io/">
   <link rel="canonical" href="https://lucialuka.github.io/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="preload" href="/assets/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/styles.css?v=20261207b">
-  <script src="/app.js?v=20261207b" defer></script>
-  <script src="/visualizations.js?v=20261207c" defer></script>
-  <title>Lucas Fang — Hardware–Software Co-Design</title>
+  <link rel="stylesheet" href="/styles.css?v=20261208a">
+  <script src="/app.js?v=20261208a" defer></script>
+  <title>Lucas Fang — Software, AI &amp; Hardware</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -80,80 +79,68 @@
       <div class="container hero-grid">
         <div class="hero-copy reveal">
           <div class="eyebrow">Qingyang (Lucas) Fang · California, US</div>
-          <h1>Building across <span class="accent-word">silicon</span> and software.</h1>
+          <h1>Hi, I’m <span class="accent-word">Lucas.</span></h1>
           <p class="hero-bio">
-            As a computer engineer, I build rigorous hardware–software systems spanning machine learning, electronics, and low-level compilers. I created <strong>OpenAssembler</strong>, an open-source NVIDIA Python, CUDA, and PTX to native SASS compiler targeting Ampere (SM80).
+            I’m a computer engineering student who enjoys building across the software stack, from full-stack applications and AI infrastructure to low-level systems and hardware.
           </p>
           <p class="hero-bio">
-            At the UCSC Inter-Networking Research Group, I engineered data pipelines to filter noise and establish tighter convergence rates for peer-to-peer decentralized learning. I enjoy turning hard technical questions into reproducible tools, measurable experiments, and practical systems.
+            My work includes <strong>OpenAssembler</strong>, an open-source compiler for NVIDIA Ampere, alongside interests in MLOps, RTL, ASIC design, design verification, and power electronics. I’ve also worked on decentralized learning research at the UCSC Inter-Networking Research Group.
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="/projects/">Explore Projects <svg class="icon"><use href="#i-arrow"/></svg></a>
             <a class="btn btn-secondary" href="/blog/">Read the Blog</a>
             <a class="btn btn-ghost" href="/connect/">Connect <svg class="icon"><use href="#i-up-right"/></svg></a>
           </div>
-          <div class="hero-meta">
-            <span class="pill">Hardware Engineering</span>
-            <span class="pill">Embedded Systems</span>
-            <span class="pill">MLOps</span>
-            <span class="pill">English · Chinese</span>
-          </div>
         </div>
 
-        <div class="visual-stage stack-scene reveal" id="stack-scene" data-focus="all">
-          <div class="visual-topbar">
-            <span class="visual-title">Co-Design Execution Stack</span>
-            <div class="segmented stack-controls" role="group" aria-label="Highlight system layer">
-              <button type="button" data-focus="all" aria-pressed="true">All</button>
-              <button type="button" data-focus="frontend" aria-pressed="false">Frontend</button>
-              <button type="button" data-focus="compiler" aria-pressed="false">SM80 IR</button>
-              <button type="button" data-focus="silicon" aria-pressed="false">Silicon</button>
+        <aside class="profile-panel reveal" aria-label="Profile and GitHub statistics">
+          <div class="profile-panel-heading">
+            <div>
+              <div class="eyebrow">Profile</div>
+              <h2>What I work on</h2>
+            </div>
+            <a class="profile-github-link" href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer" aria-label="View Lucas Fang on GitHub">GitHub <svg class="icon"><use href="#i-up-right"/></svg></a>
+          </div>
+
+          <div class="profile-skill-groups" aria-label="Technical interests">
+            <div class="profile-skill-row">
+              <h3>Software</h3>
+              <p>Full-stack development · Python · C/C++ · CUDA</p>
+            </div>
+            <div class="profile-skill-row">
+              <h3>AI systems</h3>
+              <p>AI infrastructure · MLOps · ML systems · GPU compilers</p>
+            </div>
+            <div class="profile-skill-row">
+              <h3>Hardware</h3>
+              <p>RTL · ASIC design · Design verification · Power electronics</p>
             </div>
           </div>
 
-          <div class="stack-svg-wrap">
-            <svg class="stack-svg" viewBox="0 0 520 340" role="img" aria-label="Interactive three-layer diagram connecting PyTorch and CUDA frontends, OpenAssembler SM80 compiler, and NVIDIA A100 silicon">
-              <defs>
-                <linearGradient id="glassBlue" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0071e3" stop-opacity="0.18"/>
-                  <stop offset="100%" stop-color="#4b52b8" stop-opacity="0.08"/>
-                </linearGradient>
-              </defs>
-              <!-- Connectors -->
-              <path d="M180 96V244" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4"/>
-              <path d="M260 96V244" stroke="var(--accent)" stroke-width="2" fill="none"/>
-              <path d="M260 96V244" stroke="var(--accent)" stroke-width="3" fill="none" class="signal-beam"/>
-              <path d="M340 96V244" stroke="var(--border-strong)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <dl class="profile-facts">
+            <div><dt>Based in</dt><dd>California, US</dd></div>
+            <div><dt>Education</dt><dd>Hangzhou Foreign Languages School</dd></div>
+            <div><dt>Languages</dt><dd>English · Mandarin Chinese</dd></div>
+          </dl>
 
-              <!-- Layer 1: Frontend -->
-              <g class="stack-layer layer-frontend">
-                <rect x="18" y="24" width="484" height="74" rx="16" fill="var(--bg-elevated)" stroke="var(--border-strong)"/>
-                <rect x="18" y="24" width="484" height="74" rx="16" fill="url(#glassBlue)"/>
-                <text x="38" y="51" font-size="11" font-weight="600" fill="var(--accent)" letter-spacing="0.06em">01 · FRONTEND &amp; CAPTURE</text>
-                <text x="38" y="76" font-size="13.5" font-weight="650" fill="var(--ink)">PyTorch FX · @kernel Python · CUDA .cu · PTX</text>
-              </g>
-
-              <!-- Layer 2: OpenAssembler Backend -->
-              <g class="stack-layer layer-compiler">
-                <rect x="18" y="132" width="484" height="78" rx="16" fill="var(--bg-elevated)" stroke="var(--accent)" stroke-width="1.4"/>
-                <text x="38" y="159" font-size="11" font-weight="600" fill="var(--accent)" letter-spacing="0.06em">02 · OPENASSEMBLER SM80 BACKEND</text>
-                <text x="38" y="182" font-size="13.5" font-weight="650" fill="var(--ink)">Reg Alloc · Scoreboards · BSSY · 128-bit Encoder</text>
-                <text x="38" y="199" font-size="11" fill="var(--ink-muted)">Zero Triton / Inductor / cuBLAS fallback on production paths</text>
-              </g>
-
-              <!-- Layer 3: Silicon -->
-              <g class="stack-layer layer-silicon">
-                <rect x="18" y="242" width="484" height="74" rx="16" fill="var(--bg-elevated)" stroke="var(--border-strong)"/>
-                <text x="38" y="269" font-size="11" font-weight="600" fill="var(--emerald)" letter-spacing="0.06em">03 · NVIDIA AMPERE (A100 / SM80)</text>
-                <text x="38" y="294" font-size="13.5" font-weight="650" fill="var(--ink)">HMMA Tensor Cores · Shared Mem · CUDA Graphs</text>
-              </g>
-            </svg>
-          </div>
-
-          <div class="visual-footer">
-            <p class="visual-caption" id="stack-caption">Source graphs, compiler scheduling, and A100 hardware execution form one measurable feedback loop.</p>
-          </div>
-        </div>
+          <section class="github-stats" id="github-stats" aria-labelledby="github-stats-title">
+            <div class="github-stats-heading">
+              <h3 id="github-stats-title">GitHub</h3>
+              <span id="github-stats-status" role="status" aria-live="polite">Loading public stats…</span>
+            </div>
+            <div class="github-stat-grid">
+              <a href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">
+                <span>OpenAssembler stars</span><strong id="github-openassembler-stars">—</strong>
+              </a>
+              <a href="https://github.com/lucialuka?tab=repositories" target="_blank" rel="noopener noreferrer">
+                <span>Public repositories</span><strong id="github-public-repos">—</strong>
+              </a>
+              <a href="https://github.com/lucialuka?tab=followers" target="_blank" rel="noopener noreferrer">
+                <span>Followers</span><strong id="github-followers">—</strong>
+              </a>
+            </div>
+          </section>
+        </aside>
       </div>
     </section>
 
@@ -173,7 +160,7 @@
             <div>
               <div class="card-kicker">
                 <span class="pill pill-accent">Primary Focus · v0.4.0</span>
-                <span class="tabular">234 ★ · Apache 2.0</span>
+                <span class="tabular">Apache 2.0 · Open Source</span>
               </div>
               <h3 style="margin-top:16px;font-size:28px;">OpenAssembler</h3>
               <p style="margin-top:10px;font-size:15.5px;">
@@ -191,8 +178,8 @@
                   <span>CUDA-graph forward enqueue</span>
                 </div>
                 <div class="stat-cell">
-                  <strong class="tabular">5,461</strong>
-                  <span>Passing local tests</span>
+                  <strong class="tabular">5,677</strong>
+                  <span>Passing tests</span>
                 </div>
               </div>
               <div class="card-links" style="margin-top:20px;">
@@ -382,7 +369,7 @@
       <div class="footer-grid">
         <div class="footer-col">
           <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. OpenAssembler creator. UCSC Inter-Networking Research Group alumnus.</p>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Computer engineering student building software and hardware systems. OpenAssembler creator. UCSC Inter-Networking Research Group alumnus.</p>
         </div>
         <div class="footer-col">
           <h4>Site Tree</h4>

@@ -673,7 +673,7 @@ p {
   font-size: 15.5px;
 }
 
-/* ---------- Hero & Stack Explorer (Intro) ---------- */
+/* ---------- Personal Intro ---------- */
 
 .hero {
   padding: 44px 0 56px;
@@ -720,95 +720,139 @@ p {
   margin-top: 22px;
 }
 
-.visual-stage {
+.profile-panel {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  padding: 22px;
+  padding: 26px;
   box-shadow: var(--shadow-md);
 }
 
-.visual-topbar {
+.profile-panel-heading {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 14px;
+  justify-content: space-between;
+  gap: 14px;
 }
 
-.visual-title {
-  font-size: 12.5px;
-  font-weight: 600;
+.profile-panel-heading h2 {
+  margin-top: 6px;
+  font-size: clamp(22px, 2.5vw, 28px);
+}
+
+.profile-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.profile-github-link .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.profile-skill-groups {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-skill-row {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-skill-row h3,
+.github-stats-heading h3 {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+.profile-skill-row p {
+  margin-top: 4px;
+  color: var(--ink-secondary);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.profile-facts dt {
   color: var(--ink-muted);
+  font-size: 11px;
+  font-weight: 600;
 }
 
-.stack-svg-wrap {
-  position: relative;
-  border-radius: var(--radius-md);
+.profile-facts dd {
+  margin-top: 4px;
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.github-stats {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.github-stats-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.github-stats-heading span {
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  text-align: right;
+}
+
+.github-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.github-stat-grid a {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 12px;
   background: var(--bg-subtle);
   border: 1px solid var(--border);
-  overflow: hidden;
-  padding: 10px;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s var(--ease-fluid), transform 0.2s var(--ease-fluid);
 }
 
-.stack-svg {
-  width: 100%;
-  height: auto;
+.github-stat-grid a:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
-.stack-layer {
-  transition: transform 0.6s var(--ease-spring), opacity 0.45s var(--ease-fluid);
+.github-stat-grid span {
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  line-height: 1.35;
 }
 
-.stack-scene[data-focus="frontend"] .layer-compiler,
-.stack-scene[data-focus="frontend"] .layer-silicon {
-  opacity: 0.28;
-}
-
-.stack-scene[data-focus="frontend"] .layer-frontend {
-  transform: translateY(-6px);
-}
-
-.stack-scene[data-focus="compiler"] .layer-frontend,
-.stack-scene[data-focus="compiler"] .layer-silicon {
-  opacity: 0.28;
-}
-
-.stack-scene[data-focus="compiler"] .layer-compiler {
-  transform: translateY(-4px);
-}
-
-.stack-scene[data-focus="silicon"] .layer-frontend,
-.stack-scene[data-focus="silicon"] .layer-compiler {
-  opacity: 0.28;
-}
-
-.stack-scene[data-focus="silicon"] .layer-silicon {
-  transform: translateY(-4px);
-}
-
-.signal-beam {
-  stroke-dasharray: 8 180;
-  animation: beam-flow 4.5s linear infinite;
-}
-
-@keyframes beam-flow {
-  to {
-    stroke-dashoffset: -188;
-  }
-}
-
-.visual-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.visual-caption {
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-  min-height: 2.8em;
+.github-stat-grid strong {
+  color: var(--ink);
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Intro Overview Cards ---------- */
@@ -1026,6 +1070,45 @@ p {
 }
 
 /* ---------- Projects Page ---------- */
+
+.oa-explorer-section {
+  margin-top: 30px;
+  padding-top: 26px;
+  border-top: 1px solid var(--border);
+}
+
+.oa-explorer-heading {
+  margin-bottom: 16px;
+}
+
+.oa-explorer-heading h3 {
+  margin-top: 7px;
+  font-size: clamp(20px, 2.3vw, 26px);
+}
+
+.oa-explorer-heading p {
+  max-width: 68ch;
+  margin-top: 7px;
+  color: var(--ink-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.oa-explorer-frame-wrap {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm);
+}
+
+.oa-explorer-frame-wrap iframe {
+  display: block;
+  width: 100%;
+  min-height: 680px;
+  border: 0;
+  background: var(--bg-elevated);
+}
 
 .major-project {
   padding: 34px;
@@ -1912,9 +1995,6 @@ p {
     transform: none;
     transition: none;
   }
-  .signal-beam {
-    animation: none;
-  }
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
   }
@@ -1958,6 +2038,16 @@ p {
   .section-head {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .profile-panel {
+    padding: 20px;
+  }
+  .profile-facts {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .github-stat-grid {
+    grid-template-columns: 1fr;
   }
   .stat-strip,
   .exp-metrics,

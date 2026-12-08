@@ -32,6 +32,31 @@ if (themeToggle) {
   });
 }
 
+// Keep the embedded OpenAssembler explorer in sync with this page's theme and height.
+const explorerFrame = $('#oa-explorer-frame');
+if (explorerFrame) {
+  const sendExplorerTheme = () => {
+    explorerFrame.contentWindow?.postMessage({
+      type: 'oa-explorer:theme',
+      theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
+    }, window.location.origin);
+  };
+
+  explorerFrame.addEventListener('load', sendExplorerTheme);
+  new MutationObserver(sendExplorerTheme).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme']
+  });
+
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin || event.source !== explorerFrame.contentWindow) return;
+    if (event.data?.type !== 'oa-explorer:height') return;
+    const height = Number(event.data.height);
+    if (!Number.isFinite(height)) return;
+    explorerFrame.style.height = `${Math.min(16000, Math.max(680, Math.ceil(height)))}px`;
+  });
+}
+
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
   let stored = null;
   try { stored = localStorage.getItem('theme'); } catch { /* ignore */ }
@@ -221,3 +246,74 @@ if ('IntersectionObserver' in window) {
 
 const yearEl = $('#copyright-year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+// Public GitHub counts; keep a short-lived local copy for rate-limit and offline resilience.
+const githubStats = $('#github-stats');
+if (githubStats) {
+  const cacheKey = 'lucialuka:public-github-stats:v1';
+  const cacheTtl = 6 * 60 * 60 * 1000;
+  const cacheMaxAge = 30 * 24 * 60 * 60 * 1000;
+  const numberFormat = new Intl.NumberFormat();
+  const statusEl = $('#github-stats-status', githubStats);
+  const statEls = {
+    stars: $('#github-openassembler-stars', githubStats),
+    repos: $('#github-public-repos', githubStats),
+    followers: $('#github-followers', githubStats)
+  };
+
+  function renderGithubStats(data) {
+    if (!data) return;
+    if (statEls.stars) statEls.stars.textContent = numberFormat.format(data.stars);
+    if (statEls.repos) statEls.repos.textContent = numberFormat.format(data.repos);
+    if (statEls.followers) statEls.followers.textContent = numberFormat.format(data.followers);
+  }
+
+  let cached = null;
+  let cacheIsFresh = false;
+  try {
+    const entry = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+    if (entry && Number.isFinite(entry.updatedAt)) {
+      const age = Date.now() - entry.updatedAt;
+      if (age >= 0 && age < cacheMaxAge && ['stars', 'repos', 'followers'].every(key => Number.isFinite(entry[key]))) {
+        cached = entry;
+        cacheIsFresh = age < cacheTtl;
+      }
+    }
+  } catch { /* ignore unavailable or invalid local storage */ }
+
+  if (cached) {
+    renderGithubStats(cached);
+    if (statusEl) statusEl.textContent = cacheIsFresh
+      ? 'Saved public counts · refreshing'
+      : 'Last saved counts · refreshing';
+  }
+
+  const requestOptions = {
+    headers: { Accept: 'application/vnd.github+json' }
+  };
+  Promise.all([
+    fetch('https://api.github.com/users/lucialuka', requestOptions),
+    fetch('https://api.github.com/repos/lucialuka/OpenAssembler', requestOptions)
+  ]).then(async ([userResponse, repositoryResponse]) => {
+    if (!userResponse.ok || !repositoryResponse.ok) throw new Error('GitHub stats request failed');
+    const [user, repository] = await Promise.all([userResponse.json(), repositoryResponse.json()]);
+    const fresh = {
+      updatedAt: Date.now(),
+      stars: Number(repository.stargazers_count),
+      repos: Number(user.public_repos),
+      followers: Number(user.followers)
+    };
+    if (!['stars', 'repos', 'followers'].every(key => Number.isFinite(fresh[key]))) {
+      throw new Error('GitHub stats response was incomplete');
+    }
+    renderGithubStats(fresh);
+    try { localStorage.setItem(cacheKey, JSON.stringify(fresh)); } catch { /* ignore storage restrictions */ }
+    if (statusEl) statusEl.textContent = 'Live public counts from GitHub';
+  }).catch(() => {
+    if (cached) {
+      if (statusEl) statusEl.textContent = 'Saved public counts · live update unavailable';
+    } else if (statusEl) {
+      statusEl.textContent = 'Live stats unavailable · view GitHub';
+    }
+  });
+}
