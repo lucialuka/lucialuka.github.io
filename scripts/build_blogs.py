@@ -258,33 +258,9 @@ def page_head(title: str, description: str, canonical: str, with_viz: bool = Fal
   <meta name="description" content="{html.escape(description, quote=True)}">
   <link rel="canonical" href="{html.escape(canonical, quote=True)}">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=20261207b">
   <script src="/app.js?v=20261207b" defer></script>{viz_tag}
   <title>{html.escape(title)}</title>
 </head>"""
-
-
-def build_command_dialog(all_posts: list[dict[str, object]]) -> str:
-    post_links = "\n".join(
-        f'      <a href="{p["url"]}" data-search="{html.escape((str(p["title"]) + " " + str(p["branch_title"])).lower(), quote=True)}"><span>{html.escape(str(p["nav_label"]))}</span><small>{html.escape(str(p["branch_title"]))}</small></a>'
-        for p in all_posts
-    )
-    return f"""  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
-    <div class="command-search">
-      <span>⌘</span>
-      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
-      <button type="button" class="command-close">ESC</button>
-    </div>
-    <div id="command-results" class="command-results">
-      <a href="/" data-search="intro home"><span>Intro</span><small>Root</small></a>
-      <a href="/projects/" data-search="projects openassembler grand tool"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
-      <a href="/blog/technical/" data-search="technical blog"><span>Technical Blog</span><small>Index</small></a>
-      <a href="/blog/insights/" data-search="insights opinions"><span>Insights &amp; Opinions</span><small>Index</small></a>
-{post_links}
-      <a href="/connect/" data-search="connect contact"><span>Connect</span><small>Qingyang-Lucas-Fang · lucialuka</small></a>
-    </div>
-    <p class="command-empty" hidden>No matching route found.</p>
-  </dialog>"""
 
 
 def build_posts() -> list[dict[str, object]]:
@@ -336,8 +312,6 @@ def build_posts() -> list[dict[str, object]]:
                 "out_path": branch_dir / f"{slug}.html",
             })
 
-    cmd_dialog = build_command_dialog(all_posts)
-
     for p in all_posts:
         article_html = f"""{page_head(f"{p['title']} — Lucas Fang", str(p['summary']), str(p['canonical']), with_viz=bool(p['has_viz']))}
 <body>
@@ -374,7 +348,8 @@ def build_posts() -> list[dict[str, object]]:
     </article>
   </main>
 {FOOTER_HTML}
-{cmd_dialog}
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
 """
@@ -455,7 +430,8 @@ def build_posts() -> list[dict[str, object]]:
     </section>
   </main>
 {FOOTER_HTML}
-{cmd_dialog}
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
 """
@@ -540,7 +516,8 @@ def build_posts() -> list[dict[str, object]]:
     </section>
   </main>
 {FOOTER_HTML}
-{cmd_dialog}
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
 """

@@ -1,6 +1,6 @@
 # lucialuka.github.io
 
-Personal website for **Lucas Qingyang Fang** (`https://lucialuka.github.io/`), structured as a multi-page tree with static HTML, CSS, JavaScript, SVG/Canvas visualizations, and Markdown-authored blogs.
+Personal website for **Lucas Qingyang Fang** (`https://lucialuka.github.io/`), structured as a multi-page tree with static HTML, CSS, JavaScript, React-based Liquid Glass controls, SVG/Canvas visualizations, and Markdown-authored blogs.
 
 ## Tree Structure
 
@@ -13,15 +13,18 @@ Personal website for **Lucas Qingyang Fang** (`https://lucialuka.github.io/`), s
 
 ## Authoring Blog Posts in Markdown
 
-Edit or add `.md` files inside `blog/technical/` or `blog/insights/` using frontmatter (`title`, `summary`, `badge`, `meta`, `pills`, `nav_label`) and `<!-- viz:... -->` markers for interactive visualizations, then build locally:
+Edit or add `.md` files inside `blog/technical/` or `blog/insights/` using frontmatter (`title`, `summary`, `badge`, `meta`, `pills`, `nav_label`) and `<!-- viz:... -->` markers for interactive visualizations. Run the site locally with:
 
 ```sh
+npm ci
 python3 scripts/build_blogs.py
-python3 -m http.server 4173 --bind 127.0.0.1
+npm run dev
 ```
 
-Visit `http://127.0.0.1:4173/`.
+Visit the Vite URL shown in the terminal, usually `http://localhost:5173/`.
+
+The Liquid Glass components are copied verbatim into `components/liquid-glass/`. Keep those source files unchanged; adapt their use through props and classes in `src/liquid-controls.tsx`. The installed skill and component reference are in `.agents/skills/liquid-glass/`.
 
 ## Deployment
 
-Pushing to `main` triggers `.github/workflows/pages.yml`, which automatically runs `python3 scripts/build_blogs.py` and deploys root files plus `assets/`, `projects/`, `blog/`, and `connect/` into `_site/`.
+Pushing to `main` triggers `.github/workflows/pages.yml`. It installs the locked npm dependencies, generates the blog pages, builds the multi-page site with Vite into `dist/`, and deploys that directory to GitHub Pages.

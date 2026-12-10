@@ -9,7 +9,6 @@
   <meta name="description" content="On LLM context explosion, compounding pⁿ errors, shop culture vs. school culture across abstraction layers, and why engineers must climb higher while still knowing how to verify the layer below.">
   <link rel="canonical" href="https://lucialuka.github.io/blog/insights/engineering-in-ai-era.html">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=20261207b">
   <script src="/app.js?v=20261207b" defer></script>
   <script src="/visualizations.js?v=20261207c" defer></script>
   <title>My Two Cents On Engineering in the AI Era — Lucas Fang</title>
@@ -145,26 +144,7 @@
       </div>
     </div>
   </footer>
-  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
-    <div class="command-search">
-      <span>⌘</span>
-      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
-      <button type="button" class="command-close">ESC</button>
-    </div>
-    <div id="command-results" class="command-results">
-      <a href="/" data-search="intro home"><span>Intro</span><small>Root</small></a>
-      <a href="/projects/" data-search="projects openassembler grand tool"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
-      <a href="/blog/technical/" data-search="technical blog"><span>Technical Blog</span><small>Index</small></a>
-      <a href="/blog/insights/" data-search="insights opinions"><span>Insights &amp; Opinions</span><small>Index</small></a>
-      <a href="/blog/technical/gossip-kd-convergence.html" data-search="function-space consensus: convergence of asynchronous p2p gossip distillation technical blog"><span>P2P Gossip KD Convergence</span><small>Technical Blog</small></a>
-      <a href="/blog/technical/openassembler-architecture.html" data-search="inside openassembler: how dual frontends and cuda graphs beat torchinductor technical blog"><span>Inside OpenAssembler</span><small>Technical Blog</small></a>
-      <a href="/blog/technical/sm80-reverse-engineering.html" data-search="black-box sm80: cracking 128-bit sass words, scoreboards, and hardware-only bugs technical blog"><span>Black-Box SM80 SASS</span><small>Technical Blog</small></a>
-      <a href="/blog/insights/AGI-chaos.html" data-search="agi is coming, and probably in the worst way insights &amp; opinions"><span>AGI and the Displacement Shock</span><small>Insights &amp; Opinions</small></a>
-      <a href="/blog/insights/engineering-in-ai-era.html" data-search="my two cents on engineering in the ai era insights &amp; opinions"><span>Engineering in the AI Era</span><small>Insights &amp; Opinions</small></a>
-      <a href="/blog/insights/work-engineer-ai.html" data-search="what work should engineers in the ai era do? insights &amp; opinions"><span>What Work Should Engineers Do</span><small>Insights &amp; Opinions</small></a>
-      <a href="/connect/" data-search="connect contact"><span>Connect</span><small>Qingyang-Lucas-Fang · lucialuka</small></a>
-    </div>
-    <p class="command-empty" hidden>No matching route found.</p>
-  </dialog>
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

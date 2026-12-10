@@ -16,11 +16,11 @@
 
 :root {
   color-scheme: light;
-  --bg: #fbfbfd;
-  --bg-elevated: #ffffff;
-  --bg-subtle: #f5f5f7;
-  --bg-muted: #ebebf0;
-  --bg-glass: rgba(251, 251, 253, 0.78);
+  --bg: #eff4fc;
+  --bg-elevated: rgba(255, 255, 255, 0.82);
+  --bg-subtle: rgba(255, 255, 255, 0.55);
+  --bg-muted: rgba(230, 237, 249, 0.78);
+  --bg-glass: rgba(239, 244, 252, 0.82);
   --bg-panel-dark: #16171a;
   --ink: #1d1d1f;
   --ink-secondary: #424245;
@@ -28,9 +28,9 @@
   --ink-faint: #86868b;
   --border: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.14);
-  --accent: #0066cc;
-  --accent-bright: #0071e3;
-  --accent-soft: rgba(0, 113, 227, 0.10);
+  --accent: #356ce1;
+  --accent-bright: #3679ed;
+  --accent-soft: rgba(54, 121, 237, 0.12);
   --indigo: #4b52b8;
   --emerald: #178052;
   --emerald-soft: rgba(23, 128, 82, 0.11);
@@ -38,9 +38,9 @@
   --amber-soft: rgba(163, 98, 0, 0.11);
   --rose: #b83a4b;
   --rose-soft: rgba(184, 58, 75, 0.10);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 12px 36px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.03);
-  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.10), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 3px 12px rgba(44, 63, 105, 0.06), 0 1px 2px rgba(31, 45, 78, 0.05);
+  --shadow-md: 0 14px 40px rgba(44, 63, 105, 0.09), 0 3px 10px rgba(31, 45, 78, 0.05);
+  --shadow-lg: 0 28px 72px rgba(30, 46, 82, 0.16), 0 5px 18px rgba(31, 45, 78, 0.07);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Manrope", system-ui, sans-serif;
   --font-mono: "SF Mono", ui-monospace, "DM Mono", Menlo, monospace;
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
@@ -55,11 +55,11 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0c0e;
-  --bg-elevated: #151619;
-  --bg-subtle: #1c1e22;
-  --bg-muted: #26282e;
-  --bg-glass: rgba(11, 12, 14, 0.78);
+  --bg: #0b1020;
+  --bg-elevated: rgba(23, 29, 45, 0.9);
+  --bg-subtle: rgba(26, 34, 53, 0.76);
+  --bg-muted: rgba(35, 46, 69, 0.88);
+  --bg-glass: rgba(11, 16, 32, 0.84);
   --bg-panel-dark: #111215;
   --ink: #f5f5f7;
   --ink-secondary: #d2d2d7;
@@ -67,9 +67,9 @@
   --ink-faint: #6e6e73;
   --border: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.17);
-  --accent: #409cff;
-  --accent-bright: #5caaff;
-  --accent-soft: rgba(64, 156, 255, 0.14);
+  --accent: #83adff;
+  --accent-bright: #76a4ff;
+  --accent-soft: rgba(118, 164, 255, 0.16);
   --indigo: #838af0;
   --emerald: #34c77b;
   --emerald-soft: rgba(52, 199, 123, 0.14);
@@ -420,7 +420,7 @@ button {
   display: none;
 }
 
-.mobile-nav a {
+.mobile-nav a:not([data-glass-host]) {
   padding: 13px 16px;
   border-radius: 14px;
   font-size: 16px;
@@ -429,7 +429,7 @@ button {
   border: 1px solid var(--border);
 }
 
-.mobile-nav a.is-sub {
+.mobile-nav a.is-sub:not([data-glass-host]) {
   margin-left: 18px;
   font-size: 14px;
   color: var(--ink-secondary);
@@ -2091,5 +2091,136 @@ p {
   .segmented button {
     padding: 6px 10px;
     font-size: 12px;
+  }
+}
+
+/* ---------- Liquid Glass page backdrop and component hosts ---------- */
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 38rem 28rem at 8% -5%, rgba(94, 151, 255, 0.22), transparent 72%),
+    radial-gradient(ellipse 34rem 28rem at 92% 10%, rgba(160, 126, 255, 0.16), transparent 73%),
+    radial-gradient(ellipse 42rem 30rem at 54% 100%, rgba(82, 203, 190, 0.12), transparent 74%),
+    linear-gradient(145deg, #f4f7fd 0%, #edf3fb 46%, #f5f2fb 100%);
+  background-attachment: fixed;
+}
+
+:root[data-theme="dark"] body {
+  background-image:
+    radial-gradient(ellipse 40rem 30rem at 8% -7%, rgba(52, 92, 182, 0.28), transparent 72%),
+    radial-gradient(ellipse 34rem 27rem at 94% 9%, rgba(111, 66, 166, 0.2), transparent 73%),
+    radial-gradient(ellipse 42rem 30rem at 55% 100%, rgba(33, 130, 128, 0.16), transparent 74%),
+    linear-gradient(145deg, #0c1222 0%, #0b1020 48%, #121124 100%);
+}
+
+.site-header {
+  background: var(--bg-glass);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: var(--border);
+}
+
+.desktop-nav {
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.nav-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.header-actions {
+  gap: 8px;
+}
+
+.brand-mark {
+  background: linear-gradient(145deg, #4385f4, #725be4 58%, #32a7bd);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 5px 14px rgba(74, 96, 194, 0.22);
+}
+
+.mobile-nav {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-top-color: var(--border);
+}
+
+.mobile-nav .liquid-link-host {
+  display: flex;
+  width: 100%;
+}
+
+.liquid-link-host,
+.liquid-button-host,
+.liquid-search-host,
+.liquid-dropdown-host,
+.liquid-cta-host {
+  display: inline-flex;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.liquid-link-host.is-mobile {
+  display: flex;
+  width: 100%;
+}
+
+.liquid-dropdown-host,
+.liquid-search-host {
+  align-items: center;
+}
+
+.liquid-tabs-host {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+}
+
+.liquid-tabs-host.is-wide {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.liquid-range-host {
+  display: block;
+  width: 100%;
+}
+
+.liquid-legacy-source {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+}
+
+.liquid-legacy-range-label {
+  display: none !important;
+}
+
+.quick-search-trigger {
+  min-width: 40px;
+}
+
+.site-footer {
+  background: color-mix(in srgb, var(--bg-subtle) 86%, transparent);
+}
+
+@media (max-width: 720px) {
+  .desktop-nav {
+    display: none;
+  }
+
+  .liquid-tabs-host.is-wide {
+    overflow-x: auto;
   }
 }

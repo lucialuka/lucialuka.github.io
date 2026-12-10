@@ -5,6 +5,20 @@ document.documentElement.classList.add('js');
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+const revealElements = $$('.reveal');
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+  revealElements.forEach(element => revealObserver.observe(element));
+} else {
+  revealElements.forEach(element => element.classList.add('is-visible'));
+}
+
 // Theme toggle + OS preference sync
 const themeToggle = $('.theme-toggle');
 const themeMeta = $('meta[name="theme-color"]');
@@ -127,91 +141,6 @@ $$('.nav-branch').forEach(branch => {
   });
 });
 
-// Command palette (Quick Tree Jump)
-const commandDialog = $('#command-dialog');
-const commandSearch = $('#command-search');
-
-function filterCommands(query) {
-  if (!commandDialog) return;
-  const q = query.trim().toLowerCase();
-  let count = 0;
-  $$('#command-results a', commandDialog).forEach(link => {
-    const text = `${link.dataset.search || ''} ${link.textContent}`.toLowerCase();
-    link.hidden = q.length > 0 && !text.includes(q);
-    if (!link.hidden) count++;
-  });
-  const empty = $('.command-empty', commandDialog);
-  if (empty) empty.hidden = count > 0;
-}
-
-function openCommands() {
-  if (!commandDialog) return;
-  if (commandSearch) commandSearch.value = '';
-  filterCommands('');
-  commandDialog.showModal();
-  if (commandSearch) commandSearch.focus();
-}
-
-if (commandDialog) {
-  $$('.cmd-btn').forEach(btn => btn.addEventListener('click', openCommands));
-  const closeBtn = $('.command-close', commandDialog);
-  if (closeBtn) closeBtn.addEventListener('click', () => commandDialog.close());
-  if (commandSearch) {
-    commandSearch.addEventListener('input', () => filterCommands(commandSearch.value));
-  }
-  $$('#command-results a', commandDialog).forEach(link => {
-    link.addEventListener('click', () => commandDialog.close());
-  });
-  commandDialog.addEventListener('keydown', event => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      commandDialog.close();
-      return;
-    }
-    const items = $$('#command-results a', commandDialog).filter(el => !el.hidden);
-    const index = items.indexOf(document.activeElement);
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!items.length) return;
-      const next = event.key === 'ArrowDown'
-        ? (index + 1) % items.length
-        : (index <= 0 ? items.length - 1 : index - 1);
-      items[next].focus();
-    } else if (event.key === 'Enter' && document.activeElement === commandSearch && items[0]) {
-      event.preventDefault();
-      items[0].click();
-    }
-  });
-  commandDialog.addEventListener('click', event => {
-    if (event.target === commandDialog) commandDialog.close();
-  });
-}
-
-document.addEventListener('keydown', event => {
-  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && commandDialog) {
-    event.preventDefault();
-    if (commandDialog.open) commandDialog.close();
-    else openCommands();
-  }
-});
-
-// Copy email helper
-$$('[data-copy-email]').forEach(button => {
-  button.addEventListener('click', async () => {
-    const email = 'LucasFang2@outlook.com';
-    const targetId = button.dataset.copyTarget;
-    const status = targetId ? document.getElementById(targetId) : $('.copy-status');
-    try {
-      await navigator.clipboard.writeText(email);
-      if (status) status.textContent = 'Copied LucasFang2@outlook.com';
-      window.setTimeout(() => { if (status) status.textContent = ''; }, 2800);
-    } catch {
-      if (status) status.textContent = email;
-    }
-  });
-});
-
-// Scroll progress + reveal animations
 const progress = $('.scroll-progress');
 let scrollPending = false;
 function updateScrollProgress() {
@@ -222,27 +151,12 @@ function updateScrollProgress() {
   scrollPending = false;
 }
 window.addEventListener('scroll', () => {
-  if (!scrollPending) {
-    scrollPending = true;
-    window.requestAnimationFrame(updateScrollProgress);
-  }
+  if (scrollPending) return;
+  scrollPending = true;
+  window.requestAnimationFrame(updateScrollProgress);
 }, { passive: true });
 window.addEventListener('resize', updateScrollProgress);
 updateScrollProgress();
-
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.06 });
-  $$('.reveal').forEach(el => observer.observe(el));
-} else {
-  $$('.reveal').forEach(el => el.classList.add('is-visible'));
-}
 
 const yearEl = $('#copyright-year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());

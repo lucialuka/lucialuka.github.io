@@ -38,7 +38,6 @@
       --chart-5: #b83a4b;
       --chart-6: #626a76;
       --link: #0066cc;
-      background: var(--background);
       color: var(--foreground);
       font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
@@ -64,7 +63,13 @@
       --link: #5caaff;
     }
     html, body { min-height: 100%; }
-    body { font-family: inherit; }
+    body {
+      font-family: inherit;
+      background:
+        radial-gradient(ellipse at 14% 0%, color-mix(in srgb, var(--primary) 17%, transparent), transparent 34%),
+        radial-gradient(ellipse at 88% 11%, rgba(140, 116, 255, 0.14), transparent 32%),
+        var(--background);
+    }
   </style>
   <script>
     try {
@@ -78,9 +83,8 @@
       document.documentElement.dataset.theme = "light";
     }
   </script>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+<body class="text-[var(--foreground)] antialiased m-0 p-0">
   <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
     <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[var(--border)]">
       <div>
@@ -565,5 +569,7 @@
     if (document.fonts?.ready) document.fonts.ready.then(announceExplorerHeight);
     announceExplorerHeight();
   </script>
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/explorer.tsx"></script>
 </body>
 </html>

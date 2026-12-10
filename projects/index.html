@@ -9,7 +9,6 @@
   <meta name="description" content="Projects by Lucas Fang: OpenAssembler native NVIDIA SM80 SASS/cubin compiler and Grand Tool (UI-Automation) MCP design workflow.">
   <link rel="canonical" href="https://lucialuka.github.io/projects/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=20261208a">
   <script src="/app.js?v=20261208a" defer></script>
   <script src="/visualizations.js?v=20261207b" defer></script>
   <title>Projects — Lucas Fang</title>
@@ -285,27 +284,8 @@ openassembler&gt; compile /path/to/repo --backend modal --verify</code></pre>
     </div>
   </footer>
 
-  <dialog id="command-dialog" class="command-dialog" aria-label="Quick navigation">
-    <div class="command-search">
-      <span>⌘</span>
-      <input id="command-search" type="search" placeholder="Jump to page or article..." aria-label="Search pages" autocomplete="off">
-      <button type="button" class="command-close">ESC</button>
-    </div>
-    <div id="command-results" class="command-results">
-      <a href="/" data-search="intro home"><span>Intro</span><small>Root</small></a>
-      <a href="/projects/" data-search="projects openassembler grand tool"><span>Projects</span><small>OpenAssembler &amp; Grand Tool</small></a>
-      <a href="/blog/" data-search="blog writing"><span>Blog Hub</span><small>Tree root</small></a>
-      <a href="/blog/technical/" data-search="technical blog"><span>Blog / Technical</span><small>3 deep dives</small></a>
-      <a href="/blog/insights/" data-search="insights opinions"><span>Blog / Insights &amp; Opinions</span><small>3 essays</small></a>
-      <a href="/blog/technical/openassembler-architecture.html" data-search="openassembler compiler pytorch inductor cuda graph"><span>Inside OpenAssembler</span><small>Technical Blog</small></a>
-      <a href="/blog/technical/sm80-reverse-engineering.html" data-search="sm80 sass reverse engineering bitfield barrier"><span>Black-Box SM80 SASS</span><small>Technical Blog</small></a>
-      <a href="/blog/technical/gossip-kd-convergence.html" data-search="gossip kd ucsc convergence arxiv"><span>P2P Gossip KD Convergence</span><small>Technical Blog</small></a>
-      <a href="/blog/insights/engineering-in-ai-era.html" data-search="engineering ai era abstraction shop school culture"><span>Engineering in the AI Era</span><small>Insights &amp; Opinions</small></a>
-      <a href="/blog/insights/work-engineer-ai.html" data-search="work engineers ai control system black box"><span>What Work Should Engineers Do</span><small>Insights &amp; Opinions</small></a>
-      <a href="/blog/insights/AGI-chaos.html" data-search="agi chaos job displacement unemployment labor ai economics"><span>AGI and the Displacement Shock</span><small>Insights &amp; Opinions</small></a>
-      <a href="/connect/" data-search="connect contact"><span>Connect</span><small>Qingyang-Lucas-Fang · lucialuka</small></a>
-    </div>
-    <p class="command-empty" hidden>No matching route found.</p>
-  </dialog>
+
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
