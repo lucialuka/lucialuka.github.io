@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fbfbfd">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}catch(e){}</script>
+  <meta name="theme-color" content="#f6f0ff">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
   <meta name="description" content="Projects by Lucas Fang: OpenAssembler native NVIDIA SM80 SASS/cubin compiler and Grand Tool (UI-Automation) MCP design workflow.">
   <link rel="canonical" href="https://lucialuka.github.io/projects/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <script src="/app.js?v=20261208a" defer></script>
+  <script src="/app.js?v=20261210b" defer></script>
   <script src="/visualizations.js?v=20261207b" defer></script>
   <title>Projects — Lucas Fang</title>
 </head>
@@ -81,48 +81,42 @@
         </div>
 
         <!-- MAJOR PROJECT: OpenAssembler -->
-        <article id="openassembler" class="major-project reveal" style="margin-top:32px;">
-          <div class="major-header">
-            <div>
+        <article id="openassembler" class="major-project reveal oa-overview" style="margin-top:32px;">
+          <div class="oa-overview-header">
+            <div class="oa-overview-copy">
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                 <span class="pill pill-accent">Primary Project · v0.4.0</span>
                 <span class="pill tabular">Open Source · Apache 2.0</span>
-                <span class="pill">SM80 / A100 · Apache 2.0</span>
+                <span class="pill">NVIDIA SM80 / A100</span>
               </div>
               <h2 style="font-size:clamp(30px,4vw,44px);">OpenAssembler</h2>
               <p>
-                Compile customized GPU kernels and entire PyTorch repositories straight into native NVIDIA SM80 SASS and runnable cubins. Every executed instruction in the production path is emitted by OpenAssembler's own backend—with zero Triton, TorchInductor, or cuBLAS fallback.
+                An independent compiler that turns whole PyTorch repositories and custom kernels into native NVIDIA SM80 SASS and runnable cubins. The overview highlights community reach and measured A100 performance.
               </p>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <a class="btn btn-primary" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="/blog/technical/openassembler-architecture.html">Architecture Blog</a>
+            <div class="oa-overview-actions">
+              <a class="btn btn-primary" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">View Repository <svg class="icon"><use href="#i-up-right"/></svg></a>
+              <a class="btn btn-secondary" href="/projects/openassembler.html">View Details <svg class="icon"><use href="#i-arrow"/></svg></a>
             </div>
           </div>
 
-          <div class="stat-strip" style="margin-top:24px;padding-top:0;border-top:0;">
-            <div class="stat-cell">
-              <strong class="tabular">19 / 20</strong>
-              <span>A100 model runs faster than Inductor (1.3–5.0×)</span>
-            </div>
-            <div class="stat-cell">
-              <strong class="tabular">52 µs</strong>
-              <span>causal_decoder forward enqueue (down from 429 µs)</span>
-            </div>
-            <div class="stat-cell">
-              <strong class="tabular">5,677</strong>
-              <span>Passing repository tests</span>
-            </div>
+          <div class="oa-stats-grid" data-oa-stats-grid aria-label="OpenAssembler project metrics">
+            <div data-stat="stars" data-value="234" data-label="GitHub stars"></div>
+            <div data-stat="forks" data-value="24" data-label="GitHub forks"></div>
+            <div data-stat="clones" data-value="2k+" data-label="GitHub clones"></div>
+            <div data-stat="faster" data-value="19 / 20" data-label="A100 workloads faster than TorchInductor"></div>
+            <div data-stat="speedup" data-value="1.3–5.0×" data-label="Measured whole-model speedup"></div>
+            <div data-stat="enqueue" data-value="52 µs" data-label="Causal-decoder forward enqueue" data-note="Down from 429 µs"></div>
           </div>
 
-          <!-- Interactive A100 Whole-Model Benchmark Explorer -->
-          <div class="bench-panel">
+          <div class="bench-panel oa-benchmark-panel">
             <div class="bench-controls">
               <div>
-                <h3 style="font-size:18px;">A100 Whole-Model Parity vs. TorchInductor</h3>
-                <p style="font-size:13.5px;color:var(--ink-muted);margin-top:3px;">Microseconds per step on A100-40GB (<code>exp/triton_parity/RESULTS.md</code>). Lower bars are faster.</p>
+                <div class="eyebrow">Performance · A100-40GB</div>
+                <h3 style="font-size:20px;margin-top:4px;">Whole-model benchmark results</h3>
+                <p style="font-size:13.5px;color:var(--ink-muted);margin-top:5px;">Microseconds per step across ten train and inference cases. Lower bars are faster; model runs are measured against TorchInductor.</p>
               </div>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <div class="oa-benchmark-tabs">
                 <div class="segmented" role="group" aria-label="Execution phase">
                   <button type="button" data-bench-phase="train" aria-pressed="true">Training</button>
                   <button type="button" data-bench-phase="infer" aria-pressed="false">Inference</button>
@@ -133,83 +127,11 @@
                 </div>
               </div>
             </div>
-
             <div class="bench-rows" id="oa-bench-rows"></div>
-
-            <p style="margin-top:16px;font-size:13px;color:var(--ink-muted);">
-              <strong>Measured boundaries:</strong> CUDA-graph replay matched direct launches bit-for-bit across 6 graphed steps per case. <code>causal_decoder · std</code> inference runs at 0.95× Inductor (bound by FP32 LM-head GEMM throughput). At the single-kernel level, same-source <code>ptxas</code> and <code>cuBLAS</code> remain faster on all 42 measured GEMM contracts.
+            <p class="oa-benchmark-note">
+              <strong>Measured boundary:</strong> CUDA-graph replay matched direct launches bit-for-bit across six steps per case. <code>causal_decoder · standard</code> inference is 0.95× Inductor due to FP32 LM-head GEMM throughput; OpenAssembler does not outperform the reference on every workload.
             </p>
           </div>
-
-          <!-- Interactive 4-Stage Pipeline Explorer -->
-          <div style="margin-top:30px;">
-            <h3 style="font-size:19px;">How Compilation Flows (Inspect Each Stage)</h3>
-            <div class="pipeline-grid" id="oa-pipeline-steps">
-              <button type="button" class="pipeline-step" data-stage="inputs" aria-pressed="true">
-                <small>01 · FRONTENDS</small>
-                <strong>Models &amp; Kernels</strong>
-                <span>Zero-TOML FX, @kernel, .cu, PTX</span>
-              </button>
-              <button type="button" class="pipeline-step" data-stage="select" aria-pressed="false">
-                <small>02 · ALLOCATION</small>
-                <strong>RA &amp; Selection</strong>
-                <span>Virtual regs, divconst, spilling</span>
-              </button>
-              <button type="button" class="pipeline-step" data-stage="schedule" aria-pressed="false">
-                <small>03 · SCHEDULING</small>
-                <strong>Latencies &amp; Barriers</strong>
-                <span>Scoreboards, BSSY/BSYNC</span>
-              </button>
-              <button type="button" class="pipeline-step" data-stage="run" aria-pressed="false">
-                <small>04 · ENCODE &amp; RUN</small>
-                <strong>SM80 Cubin + Graphs</strong>
-                <span>128-bit ISA, Modal / SSH / Local</span>
-              </button>
-            </div>
-            <div class="pipeline-detail" id="oa-pipeline-detail">
-              <p style="color:#f5f5f7;margin:0">Zero-TOML static repo discovery captures idiomatic PyTorch models on CPU via torch.fx, while typed @kernel Python, PTX, and CUDA C/C++ (.cu extension host blocks auto-isolated) converge onto PTX or native ops.</p>
-              <pre><code>openassembler&gt; inspect /path/to/repo --preflight
-openassembler&gt; compile /path/to/repo --backend modal --verify</code></pre>
-            </div>
-          </div>
-
-          <!-- Key Capabilities & Honest Boundaries -->
-          <div class="blog-branches" style="margin-top:26px;">
-            <div class="surface-card" style="padding:22px;background:var(--bg-subtle);">
-              <h4 style="font-size:15.5px;">What v0.4.0 Ships</h4>
-              <ul style="margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-secondary);display:grid;gap:8px;">
-                <li><strong>Zero-adaptation ML repo compilation:</strong> idiomatic PyTorch training &amp; inference (GQA, <code>nn.MultiheadAttention</code>, Philox dropout, grouped/depthwise Conv1d/2d, BatchNorm/LayerNorm/RMSNorm, <code>clip_grad_norm</code>, Adam/AdamW + LR schedules, <code>EmbeddingBag</code>).</li>
-                <li><strong>Custom kernel integration:</strong> call typed Python <code>@kernel</code>, PTX, or auto-isolated PyTorch extension <code>.cu</code> kernels directly inside model graphs with custom/derived backward gradients.</li>
-                <li><strong>Homebrew distribution &amp; transports:</strong> <code>brew install lucialuka/openassembler/openassembler</code> with local Linux, macOS/Colima, SSH, or Modal GPU execution.</li>
-              </ul>
-            </div>
-            <div class="surface-card" style="padding:22px;background:var(--bg-subtle);">
-              <h4 style="font-size:15.5px;">Explicit Scope &amp; Technical Deep Dives</h4>
-              <ul style="margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-secondary);display:grid;gap:8px;">
-                <li><strong>Target architecture:</strong> NVIDIA Ampere (<code>sm_80</code>) only; Hopper/Blackwell features (TMA, FP8, clusters) are out of scope.</li>
-                <li><strong>Container boundary:</strong> donor <code>ptxas</code> cubins supply the ELF envelope while OpenAssembler replaces and verifies every executable <code>.text</code> instruction.</li>
-                <li><strong>Read the engineering notes:</strong> <a href="/blog/technical/openassembler-architecture.html" style="color:var(--accent);text-decoration:underline">Dual Frontends &amp; CUDA Graphs</a> · <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline">128-bit SM80 Reverse Engineering</a>.</li>
-              </ul>
-            </div>
-          </div>
-
-          <section class="oa-explorer-section" aria-labelledby="oa-explorer-title">
-            <div class="oa-explorer-heading">
-              <div class="eyebrow">Interactive Research Explorer</div>
-              <h3 id="oa-explorer-title">Explore the compiler, A100 results, and SM80 details.</h3>
-              <p>Browse the pipeline, measured hardware research, instruction layout, and documentation map from one place.</p>
-            </div>
-            <div class="oa-explorer-frame-wrap">
-              <iframe
-                id="oa-explorer-frame"
-                src="/projects/openassembler-explorer.html"
-                title="OpenAssembler architecture, A100 research, and SM80 documentation explorer"
-                loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"
-                style="height:760px"
-              ></iframe>
-            </div>
-          </section>
         </article>
 
         <!-- MINOR PROJECT: Grand Tool / UI-Automation -->

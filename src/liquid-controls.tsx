@@ -1,34 +1,23 @@
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { GlassActionButton } from '@/components/liquid-glass/glass-action-button';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
-import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { GlassStyles } from '@/components/liquid-glass/glass-layer';
-import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
-import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescription, GlassDialogFooter, GlassDialogTitle } from '@/components/liquid-glass/glass-dialog';
-import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu';
-import { GlassSearch, type GlassSearchItem } from '@/components/liquid-glass/glass-search';
+import type { StatItem } from './liquid-project-controls';
 
 type Portal = { key: string; node: ReactNode };
+type BlogEntry = { href: string; title: string };
+type BlogMenuComponent = ComponentType<{ entries: BlogEntry[]; open: boolean; onOpenChange: (open: boolean) => void }>;
 const portals: Portal[] = [];
 let sequence = 0;
-
-const searchItems: GlassSearchItem[] = [
-  { value: '/', label: 'Intro', description: 'Lucas Fang · overview', keywords: ['home', 'about', 'profile'] },
-  { value: '/projects/', label: 'Projects', description: 'OpenAssembler and Grand Tool', keywords: ['compiler', 'GPU', 'A100'] },
-  { value: '/projects/#openassembler', label: 'OpenAssembler', description: 'Compiler architecture and benchmarks', keywords: ['SM80', 'CUDA'] },
-  { value: '/projects/#grandtool', label: 'Grand Tool', description: 'AI interface prototyping workflow', keywords: ['UI', 'automation'] },
-  { value: '/blog/', label: 'Blog', description: 'All writing' },
-  { value: '/blog/technical/', label: 'Technical Blog', description: 'Compiler, GPU, and distributed learning' },
-  { value: '/blog/insights/', label: 'Insights & Opinions', description: 'AI, engineering, and work' },
-  { value: '/blog/technical/openassembler-architecture.html', label: 'Inside OpenAssembler', description: 'Dual frontends and CUDA graphs', keywords: ['compiler', 'architecture'] },
-  { value: '/blog/technical/sm80-reverse-engineering.html', label: 'Black-Box SM80 SASS', description: 'Reverse engineering NVIDIA Ampere instructions', keywords: ['GPU', 'ISA'] },
-  { value: '/blog/technical/gossip-kd-convergence.html', label: 'P2P Gossip KD Convergence', description: 'Decentralized learning across heterogeneous peers', keywords: ['research', 'UCSC'] },
-  { value: '/blog/insights/AGI-chaos.html', label: 'AI and labor displacement', description: 'Scenario analysis of economic change', keywords: ['AGI', 'economics'] },
-  { value: '/blog/insights/engineering-in-ai-era.html', label: 'Engineering in the AI Era', description: 'Verification, abstraction, and engineering judgment' },
-  { value: '/blog/insights/work-engineer-ai.html', label: 'Work, Engineers, and AI', description: 'Human control in AI-assisted systems' },
-  { value: '/connect/', label: 'Connect', description: 'Email, LinkedIn, GitHub, and academic profiles' },
-];
+let blogMenuPromise: Promise<typeof import('./liquid-blog-dropdown')> | undefined;
+let searchPanelPromise: Promise<typeof import('./liquid-search-panel')> | undefined;
+const loadBlogMenu = () => blogMenuPromise ??= import('./liquid-blog-dropdown');
+const loadSearchPanel = () => searchPanelPromise ??= import('./liquid-search-panel');
+const LazySearchPanel = lazy(loadSearchPanel);
+const LazyCopyEmailButton = lazy(() => import('./liquid-copy-email').then((module) => ({ default: module.CopyEmailButton })));
+const LazyProjectTabs = lazy(() => import('./liquid-project-controls').then((module) => ({ default: module.TabsBridge })));
+const LazyProjectRange = lazy(() => import('./liquid-project-controls').then((module) => ({ default: module.RangeBridge })));
+const LazyProjectStats = lazy(() => import('./liquid-project-controls').then((module) => ({ default: module.OpenAssemblerStats })));
 
 function nextKey(prefix: string) {
   sequence += 1;
@@ -48,17 +37,6 @@ function dataKeyOf(buttons: HTMLButtonElement[]) {
   return keys.find((key) => key !== 'liquidMounted' && buttons.every((button) => key in button.dataset));
 }
 
-function valueOf(button: HTMLButtonElement, index: number, key?: string) {
-  return (key ? button.dataset[key] : undefined) || button.id || String(index);
-}
-
-function activeValue(buttons: HTMLButtonElement[], key?: string) {
-  const index = buttons.findIndex((button) => button.getAttribute('aria-pressed') === 'true'
-    || button.classList.contains('bg-[var(--primary)]'));
-  const active = index < 0 ? 0 : index;
-  return valueOf(buttons[active], active, key);
-}
-
 function hideSource(element: HTMLElement) {
   element.classList.add('liquid-legacy-source');
   element.dataset.liquidMounted = 'true';
@@ -69,42 +47,6 @@ function hideSource(element: HTMLElement) {
     child.setAttribute('aria-hidden', 'true');
     child.setAttribute('tabindex', '-1');
   });
-}
-
-function TabsBridge({ group, buttons, keyName, label }: {
-  group: HTMLElement;
-  buttons: HTMLButtonElement[];
-  keyName?: string;
-  label: string;
-}) {
-  const [value, setValue] = useState(() => activeValue(buttons, keyName));
-
-  useEffect(() => {
-    const sync = () => setValue(activeValue(buttons, keyName));
-    const observer = new MutationObserver(sync);
-    observer.observe(group, { attributes: true, subtree: true, attributeFilter: ['aria-pressed', 'class'] });
-    return () => observer.disconnect();
-  }, [buttons, group, keyName]);
-
-  const options = buttons.map((button, index) => ({
-    value: valueOf(button, index, keyName),
-    label: labelOf(button),
-  }));
-
-  return (
-    <GlassTabs
-      aria-label={label}
-      options={options}
-      value={value}
-      size="lg"
-      className="max-w-full flex-wrap"
-      onValueChange={(next) => {
-        setValue(next);
-        const index = options.findIndex((option) => option.value === next);
-        if (index >= 0) buttons[index].click();
-      }}
-    />
-  );
 }
 
 function ThemeBridge({ source }: { source: HTMLButtonElement }) {
@@ -147,49 +89,47 @@ function SearchDialog() {
 
   return (
     <>
-      <GlassButton aria-label="Quick navigation" size="md" pull={false} className="quick-search-trigger" onClick={() => setOpen(true)}>
+      <GlassButton
+        aria-label="Quick navigation"
+        size="md"
+        pull={false}
+        className="quick-search-trigger"
+        onPointerEnter={() => { void loadSearchPanel(); }}
+        onFocus={() => { void loadSearchPanel(); }}
+        onClick={() => setOpen(true)}
+      >
         <span>⌘K</span>
       </GlassButton>
-      <GlassDialog open={open} onOpenChange={setOpen}>
-        <GlassDialogContent dim={0.38}>
-          <GlassDialogTitle>Find a page</GlassDialogTitle>
-          <GlassDialogDescription>Search projects, writing, and contact links.</GlassDialogDescription>
-          <GlassSearch
-            label="Search Lucas Fang’s site"
-            placeholder="Search the site"
-            arrive
-            layersAfter={0}
-            layers={[{ value: 'site', label: 'Site', icon: <span aria-hidden="true">⌕</span>, items: searchItems }]}
-            onAction={(item) => {
-              setOpen(false);
-              window.location.assign(item.value);
-            }}
-          />
-          <GlassDialogFooter>
-            <GlassDialogClose>Close</GlassDialogClose>
-          </GlassDialogFooter>
-        </GlassDialogContent>
-      </GlassDialog>
+      {open && <Suspense fallback={null}><LazySearchPanel onClose={() => setOpen(false)} /></Suspense>}
     </>
   );
 }
 
-function BlogDropdown({ entries }: { entries: { href: string; title: string }[] }) {
+function BlogDropdown({ entries }: { entries: BlogEntry[] }) {
+  const [Menu, setMenu] = useState<BlogMenuComponent | null>(null);
+  const [open, setOpen] = useState(false);
+  const preload = () => { void loadBlogMenu(); };
+  const openMenu = () => {
+    setOpen(true);
+    loadBlogMenu().then((module) => setMenu(() => module.BlogDropdown));
+  };
+
   return (
-    <GlassDropdownMenu>
-      <GlassDropdownMenuTrigger aria-label="Open blog sections" className="w-10 !px-0">
+    <span onPointerEnter={preload} onFocus={preload}>
+      {Menu ? <Menu entries={entries} open={open} onOpenChange={setOpen} /> : <GlassButton
+        aria-label="Open blog sections"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        size="md"
+        pull={false}
+        className="w-10 !px-0"
+        onClick={openMenu}
+      >
         <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m6 9 6 6 6-6" />
         </svg>
-      </GlassDropdownMenuTrigger>
-      <GlassDropdownMenuContent align="start">
-        {entries.map((entry) => (
-          <GlassDropdownMenuItem key={entry.href} onSelect={() => window.location.assign(entry.href)}>
-            {entry.title}
-          </GlassDropdownMenuItem>
-        ))}
-      </GlassDropdownMenuContent>
-    </GlassDropdownMenu>
+      </GlassButton>}
+    </span>
   );
 }
 
@@ -197,7 +137,8 @@ function ButtonBridge({ source }: { source: HTMLButtonElement }) {
   const [pressed, setPressed] = useState(source.getAttribute('aria-pressed') === 'true');
   const [accessibleName, setAccessibleName] = useState(source.getAttribute('aria-label') || undefined);
   const [expanded, setExpanded] = useState(source.getAttribute('aria-expanded') || undefined);
-  const primary = source.classList.contains('btn-primary');
+  const siblingActions = source.parentElement?.querySelectorAll(':scope > .btn').length || 0;
+  const primary = source.classList.contains('btn-primary') || siblingActions > 1;
   const html = source.innerHTML;
   const label = source.getAttribute('aria-label') || labelOf(source) || 'Activate';
 
@@ -230,72 +171,19 @@ function ButtonBridge({ source }: { source: HTMLButtonElement }) {
   );
 }
 
-function CopyEmailButton({ source }: { source: HTMLButtonElement }) {
-  const targetId = source.dataset.copyTarget;
-  const email = 'LucasFang2@outlook.com';
-
-  return (
-    <GlassActionButton
-      material="tinted"
-      className="bg-sky-600 text-white"
-      pendingLabel="Copying"
-      successLabel="Copied"
-      errorLabel="Select the address"
-      resetAfter={1800}
-      onAction={async () => {
-        const status = targetId ? document.getElementById(targetId) : document.querySelector('.copy-status');
-        try {
-          await navigator.clipboard.writeText(email);
-          if (status) {
-            status.textContent = `Copied ${email}`;
-            window.setTimeout(() => { status.textContent = ''; }, 2800);
-          }
-        } catch (error) {
-          if (status) status.textContent = email;
-          throw error;
-        }
-      }}
-    >
-      Copy email
-    </GlassActionButton>
-  );
+function findAll<T extends Element>(root: ParentNode, selector: string): T[] {
+  const matches: T[] = [];
+  if (root instanceof Element && root.matches(selector)) matches.push(root as T);
+  matches.push(...root.querySelectorAll<T>(selector));
+  return matches;
 }
 
-function RangeBridge({ source }: { source: HTMLInputElement }) {
-  const [value, setValue] = useState(Number(source.value));
-  const labelText = source.closest('.slider-control')?.querySelector('label span')?.textContent?.trim() || 'Value';
-  const minimum = Number(source.min || 0);
-  const maximum = Number(source.max || 100);
-  const step = Number(source.step || 1);
-
-  useEffect(() => {
-    const sync = () => setValue(Number(source.value));
-    source.addEventListener('input', sync);
-    return () => source.removeEventListener('input', sync);
-  }, [source]);
-
-  return (
-    <RangeSlider
-      label={labelText}
-      value={value}
-      min={minimum}
-      max={maximum}
-      step={step}
-      size="md"
-      onChange={(next) => {
-        source.value = String(next);
-        source.dispatchEvent(new Event('input', { bubbles: true }));
-      }}
-    />
-  );
-}
-
-function scanPage(): number {
+function scanPage(root: ParentNode = document): number {
   let added = 0;
 
-  document.querySelectorAll<HTMLDialogElement>('#command-dialog').forEach((dialog) => dialog.remove());
+  findAll<HTMLDialogElement>(root, '#command-dialog').forEach((dialog) => dialog.remove());
 
-  document.querySelectorAll<HTMLElement>('.nav-branch .nav-dropdown').forEach((dropdown) => {
+  findAll<HTMLElement>(root, '.nav-branch .nav-dropdown').forEach((dropdown) => {
     const entries = [...dropdown.querySelectorAll<HTMLAnchorElement>('a')].map((anchor) => ({
       href: anchor.getAttribute('href') || '/',
       title: anchor.querySelector('strong')?.textContent?.trim() || anchor.textContent?.trim() || 'Open',
@@ -307,7 +195,7 @@ function scanPage(): number {
     added += 1;
   });
 
-  document.querySelectorAll<HTMLButtonElement>('.cmd-btn').forEach((source) => {
+  findAll<HTMLButtonElement>(root, '.cmd-btn').forEach((source) => {
     const host = document.createElement('span');
     host.className = 'liquid-search-host';
     source.replaceWith(host);
@@ -315,7 +203,31 @@ function scanPage(): number {
     added += 1;
   });
 
-  document.querySelectorAll<HTMLAnchorElement>('a.btn, a.btn-ghost, a.nav-link, .mobile-nav a, a.profile-github-link').forEach((source) => {
+  findAll<HTMLElement>(root, '[data-oa-stats-grid]').forEach((source) => {
+    if (source.dataset.liquidMounted) return;
+    const items = [...source.querySelectorAll<HTMLElement>(':scope > [data-stat]')].map((item) => ({
+      key: item.dataset.stat || '',
+      value: item.dataset.value || '—',
+      label: item.dataset.label || 'Metric',
+      note: item.dataset.note || undefined,
+    }));
+    if (!items.length) return;
+    const host = document.createElement('div');
+    host.className = 'liquid-oa-stats-host';
+    source.replaceWith(host);
+    portals.push({
+      key: nextKey('oa-stats'),
+      node: createPortal(
+        <Suspense fallback={<div className="oa-stats-grid" aria-hidden="true">{items.map((item) => <div className="oa-stat-card" key={item.key}><strong className="oa-stat-value">{item.value}</strong><span className="oa-stat-label">{item.label}</span></div>)}</div>}>
+          <LazyProjectStats items={items} />
+        </Suspense>,
+        host,
+      ),
+    });
+    added += 1;
+  });
+
+  findAll<HTMLAnchorElement>(root, 'a.btn, a.btn-ghost, a.nav-link, .mobile-nav a, a.profile-github-link').forEach((source) => {
     if (source.dataset.liquidMounted) return;
     const isNav = source.matches('.nav-link');
     const isMobile = Boolean(source.closest('.mobile-nav'));
@@ -324,6 +236,8 @@ function scanPage(): number {
     const isActive = source.classList.contains('is-active');
     const isGhost = source.classList.contains('btn-ghost');
     const isBlogLink = Boolean(source.closest('.nav-branch'));
+    const siblingActions = source.parentElement?.querySelectorAll(':scope > .btn').length || 0;
+    const sharesActionRow = Boolean(source.closest('.connect-actions, .oa-overview-actions, .hero-actions')) || siblingActions > 1;
     const content = source.cloneNode(true) as HTMLAnchorElement;
     content.removeAttribute('class');
     content.removeAttribute('style');
@@ -334,10 +248,11 @@ function scanPage(): number {
       const value = source.getAttribute(name);
       if (value !== null) props[name] = value;
     });
+    props['data-liquid-mounted'] = 'true';
     const childClass = isNav ? 'site-glass-link site-nav-link' : isMobile ? 'site-glass-link site-mobile-link' : isDropdown ? 'site-glass-link site-menu-link' : 'site-glass-link';
     if (isMobile) props.className = `${childClass} w-full justify-start`;
     else props.className = childClass;
-    const material = isPrimary || isActive ? 'tinted' : 'clear';
+    const material = isPrimary || isActive || sharesActionRow ? 'tinted' : 'clear';
     const glassClass = material === 'tinted' ? 'bg-sky-600 text-white' : '';
     const host = document.createElement('span');
     host.className = `liquid-link-host${isMobile ? ' is-mobile' : ''}`;
@@ -354,7 +269,7 @@ function scanPage(): number {
     added += 1;
   });
 
-  document.querySelectorAll<HTMLSpanElement>('span.btn, span.btn-primary, span.btn-secondary, span.btn-ghost').forEach((source) => {
+  findAll<HTMLSpanElement>(root, 'span.btn, span.btn-primary, span.btn-secondary, span.btn-ghost').forEach((source) => {
     if (source.dataset.liquidMounted || source.closest('[data-glass-host], [data-glass-popup], [data-glass-skip]')) return;
     const isPrimary = source.classList.contains('btn-primary');
     const content = source.innerHTML;
@@ -374,8 +289,8 @@ function scanPage(): number {
   });
 
   const groups = new Set<HTMLElement>();
-  document.querySelectorAll<HTMLElement>('.segmented, .pipeline-grid, .ladder-grid, .workflow-pills, .bit-bar, .stack-controls, #tabs, #doc-filters').forEach((group) => groups.add(group));
-  document.querySelectorAll<HTMLButtonElement>('button[aria-pressed]').forEach((button) => {
+  findAll<HTMLElement>(root, '.segmented, .pipeline-grid, .ladder-grid, .workflow-pills, .bit-bar, .stack-controls, #tabs, #doc-filters').forEach((group) => groups.add(group));
+  findAll<HTMLButtonElement>(root, 'button[aria-pressed]').forEach((button) => {
     if (button.parentElement) groups.add(button.parentElement);
   });
 
@@ -397,29 +312,53 @@ function scanPage(): number {
     host.className = `liquid-tabs-host${group.matches('.segmented') ? ' is-segmented' : ' is-wide'}`;
     group.before(host);
     hideSource(group);
-    portals.push({ key: nextKey('tabs'), node: createPortal(<TabsBridge group={group} buttons={buttons} keyName={keyName} label={label} />, host) });
+    portals.push({
+      key: nextKey('tabs'),
+      node: createPortal(
+        <Suspense fallback={<div className="liquid-tabs-loading" aria-hidden="true" />}>
+          <LazyProjectTabs group={group} buttons={buttons} keyName={keyName} label={label} />
+        </Suspense>,
+        host,
+      ),
+    });
     added += 1;
   });
 
-  document.querySelectorAll<HTMLInputElement>('.slider-control input[type="range"]').forEach((source) => {
+  findAll<HTMLInputElement>(root, '.slider-control input[type="range"]').forEach((source) => {
     if (source.dataset.liquidMounted) return;
     const host = document.createElement('div');
     host.className = 'liquid-range-host';
     source.before(host);
     source.closest('.slider-control')?.querySelector('label')?.classList.add('liquid-legacy-range-label');
     hideSource(source);
-    portals.push({ key: nextKey('range'), node: createPortal(<RangeBridge source={source} />, host) });
+    portals.push({
+      key: nextKey('range'),
+      node: createPortal(
+        <Suspense fallback={<span className="liquid-range-loading" aria-hidden="true" />}>
+          <LazyProjectRange source={source} />
+        </Suspense>,
+        host,
+      ),
+    });
     added += 1;
   });
 
-  document.querySelectorAll<HTMLButtonElement>('button:not([data-liquid-mounted]):not([data-glass-host])').forEach((source) => {
+  findAll<HTMLButtonElement>(root, 'button:not([data-liquid-mounted]):not([data-glass-host])').forEach((source) => {
     if (source.closest('.liquid-legacy-source, [data-glass-popup], [data-glass-skip], [data-glass-item]')) return;
     const host = document.createElement('span');
     host.className = 'liquid-button-host';
     source.before(host);
     hideSource(source);
     if (source.matches('[data-copy-email]')) {
-      portals.push({ key: nextKey('copy'), node: createPortal(<CopyEmailButton source={source} />, host) });
+      portals.push({
+        key: nextKey('copy'),
+        node: createPortal(
+          <Suspense fallback={<GlassButton material="tinted" className="bg-sky-600 text-white" pull={false} onClick={() => navigator.clipboard.writeText('LucasFang2@outlook.com')}>Copy email</GlassButton>}>
+            <LazyCopyEmailButton />
+          </Suspense>,
+          host,
+        ),
+      });
     } else if (source.matches('.theme-toggle')) {
       portals.push({ key: nextKey('theme'), node: createPortal(<ThemeBridge source={source} />, host) });
     } else {
@@ -435,11 +374,21 @@ export function LiquidControls() {
   const [, setRevision] = useState(0);
 
   useEffect(() => {
-    const refresh = () => {
-      if (scanPage() > 0) setRevision((revision) => revision + 1);
-    };
-    refresh();
-    const observer = new MutationObserver(refresh);
+    if (scanPage() > 0) setRevision((revision) => revision + 1);
+    const observer = new MutationObserver((records) => {
+      const addedNodes = new Set<HTMLElement>();
+      records.forEach((record) => {
+        record.addedNodes.forEach((node) => {
+          if (!(node instanceof HTMLElement) || node.closest('#liquid-root')) return;
+          addedNodes.add(node);
+        });
+      });
+      let added = 0;
+      addedNodes.forEach((node) => {
+        if (node.isConnected) added += scanPage(node);
+      });
+      if (added > 0) setRevision((revision) => revision + 1);
+    });
     observer.observe(document.body, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, []);

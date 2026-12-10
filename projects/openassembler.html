@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f0ff">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="description" content="OpenAssembler project details: its NVIDIA SM80 compiler pipeline, A100 whole-model benchmarks, scope, and research explorer.">
+  <link rel="canonical" href="https://lucialuka.github.io/projects/openassembler.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <script src="/app.js?v=20261210b" defer></script>
+  <script src="/visualizations.js?v=20261207b" defer></script>
+  <title>OpenAssembler — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link is-active" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/projects/">Projects</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">OpenAssembler</span>
+      </nav>
+    </div>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="reveal">
+          <div class="eyebrow">Projects</div>
+          <h1 style="margin-top:10px;">OpenAssembler, in detail.</h1>
+          <p class="lede" style="margin-top:14px;">
+            A native NVIDIA Ampere compiler from whole-repository PyTorch graphs and custom kernels to verified SM80 SASS and runnable cubins. This page covers the architecture, measured A100 results, and project scope.
+          </p>
+          <div class="oa-detail-return"><a class="btn btn-secondary" href="/projects/">Back to Projects</a></div>
+        </div>
+
+        <!-- MAJOR PROJECT: OpenAssembler -->
+        <article id="openassembler" class="major-project reveal" style="margin-top:32px;">
+          <div class="major-header">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                <span class="pill pill-accent">Primary Project · v0.4.0</span>
+                <span class="pill tabular">Open Source · Apache 2.0</span>
+                <span class="pill">SM80 / A100 · Apache 2.0</span>
+              </div>
+              <h2 style="font-size:clamp(30px,4vw,44px);">OpenAssembler</h2>
+              <p>
+                Compile customized GPU kernels and entire PyTorch repositories straight into native NVIDIA SM80 SASS and runnable cubins. Every executed instruction in the production path is emitted by OpenAssembler's own backend—with zero Triton, TorchInductor, or cuBLAS fallback.
+              </p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <a class="btn btn-primary" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon"><use href="#i-up-right"/></svg></a>
+              <a class="btn btn-secondary" href="/blog/technical/openassembler-architecture.html">Architecture Blog</a>
+            </div>
+          </div>
+
+          <div class="stat-strip" style="margin-top:24px;padding-top:0;border-top:0;">
+            <div class="stat-cell">
+              <strong class="tabular">19 / 20</strong>
+              <span>A100 model runs faster than Inductor (1.3–5.0×)</span>
+            </div>
+            <div class="stat-cell">
+              <strong class="tabular">52 µs</strong>
+              <span>causal_decoder forward enqueue (down from 429 µs)</span>
+            </div>
+            <div class="stat-cell">
+              <strong class="tabular">5,677</strong>
+              <span>Passing repository tests</span>
+            </div>
+          </div>
+
+          <!-- Interactive A100 Whole-Model Benchmark Explorer -->
+          <div class="bench-panel">
+            <div class="bench-controls">
+              <div>
+                <h3 style="font-size:18px;">A100 Whole-Model Parity vs. TorchInductor</h3>
+                <p style="font-size:13.5px;color:var(--ink-muted);margin-top:3px;">Microseconds per step on A100-40GB (<code>exp/triton_parity/RESULTS.md</code>). Lower bars are faster.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <div class="segmented" role="group" aria-label="Execution phase">
+                  <button type="button" data-bench-phase="train" aria-pressed="true">Training</button>
+                  <button type="button" data-bench-phase="infer" aria-pressed="false">Inference</button>
+                </div>
+                <div class="segmented" role="group" aria-label="Compiler snapshot">
+                  <button type="button" data-bench-rev="final" aria-pressed="true">v0.4 Final</button>
+                  <button type="button" data-bench-rev="baseline" aria-pressed="false">Baseline</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="bench-rows" id="oa-bench-rows"></div>
+
+            <p style="margin-top:16px;font-size:13px;color:var(--ink-muted);">
+              <strong>Measured boundaries:</strong> CUDA-graph replay matched direct launches bit-for-bit across 6 graphed steps per case. <code>causal_decoder · std</code> inference runs at 0.95× Inductor (bound by FP32 LM-head GEMM throughput). At the single-kernel level, same-source <code>ptxas</code> and <code>cuBLAS</code> remain faster on all 42 measured GEMM contracts.
+            </p>
+          </div>
+
+          <!-- Interactive 4-Stage Pipeline Explorer -->
+          <div style="margin-top:30px;">
+            <h3 style="font-size:19px;">How Compilation Flows (Inspect Each Stage)</h3>
+            <div class="pipeline-grid" id="oa-pipeline-steps">
+              <button type="button" class="pipeline-step" data-stage="inputs" aria-pressed="true">
+                <small>01 · FRONTENDS</small>
+                <strong>Models &amp; Kernels</strong>
+                <span>Zero-TOML FX, @kernel, .cu, PTX</span>
+              </button>
+              <button type="button" class="pipeline-step" data-stage="select" aria-pressed="false">
+                <small>02 · ALLOCATION</small>
+                <strong>RA &amp; Selection</strong>
+                <span>Virtual regs, divconst, spilling</span>
+              </button>
+              <button type="button" class="pipeline-step" data-stage="schedule" aria-pressed="false">
+                <small>03 · SCHEDULING</small>
+                <strong>Latencies &amp; Barriers</strong>
+                <span>Scoreboards, BSSY/BSYNC</span>
+              </button>
+              <button type="button" class="pipeline-step" data-stage="run" aria-pressed="false">
+                <small>04 · ENCODE &amp; RUN</small>
+                <strong>SM80 Cubin + Graphs</strong>
+                <span>128-bit ISA, Modal / SSH / Local</span>
+              </button>
+            </div>
+            <div class="pipeline-detail" id="oa-pipeline-detail">
+              <p style="color:#f5f5f7;margin:0">Zero-TOML static repo discovery captures idiomatic PyTorch models on CPU via torch.fx, while typed @kernel Python, PTX, and CUDA C/C++ (.cu extension host blocks auto-isolated) converge onto PTX or native ops.</p>
+              <pre><code>openassembler&gt; inspect /path/to/repo --preflight
+openassembler&gt; compile /path/to/repo --backend modal --verify</code></pre>
+            </div>
+          </div>
+
+          <!-- Key Capabilities & Honest Boundaries -->
+          <div class="blog-branches" style="margin-top:26px;">
+            <div class="surface-card" style="padding:22px;background:var(--bg-subtle);">
+              <h4 style="font-size:15.5px;">What v0.4.0 Ships</h4>
+              <ul style="margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-secondary);display:grid;gap:8px;">
+                <li><strong>Zero-adaptation ML repo compilation:</strong> idiomatic PyTorch training &amp; inference (GQA, <code>nn.MultiheadAttention</code>, Philox dropout, grouped/depthwise Conv1d/2d, BatchNorm/LayerNorm/RMSNorm, <code>clip_grad_norm</code>, Adam/AdamW + LR schedules, <code>EmbeddingBag</code>).</li>
+                <li><strong>Custom kernel integration:</strong> call typed Python <code>@kernel</code>, PTX, or auto-isolated PyTorch extension <code>.cu</code> kernels directly inside model graphs with custom/derived backward gradients.</li>
+                <li><strong>Homebrew distribution &amp; transports:</strong> <code>brew install lucialuka/openassembler/openassembler</code> with local Linux, macOS/Colima, SSH, or Modal GPU execution.</li>
+              </ul>
+            </div>
+            <div class="surface-card" style="padding:22px;background:var(--bg-subtle);">
+              <h4 style="font-size:15.5px;">Explicit Scope &amp; Technical Deep Dives</h4>
+              <ul style="margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-secondary);display:grid;gap:8px;">
+                <li><strong>Target architecture:</strong> NVIDIA Ampere (<code>sm_80</code>) only; Hopper/Blackwell features (TMA, FP8, clusters) are out of scope.</li>
+                <li><strong>Container boundary:</strong> donor <code>ptxas</code> cubins supply the ELF envelope while OpenAssembler replaces and verifies every executable <code>.text</code> instruction.</li>
+                <li><strong>Read the engineering notes:</strong> <a href="/blog/technical/openassembler-architecture.html" style="color:var(--accent);text-decoration:underline">Dual Frontends &amp; CUDA Graphs</a> · <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline">128-bit SM80 Reverse Engineering</a>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <section class="oa-explorer-section" aria-labelledby="oa-explorer-title">
+            <div class="oa-explorer-launch">
+              <div class="oa-explorer-heading">
+                <div class="eyebrow">Interactive Research Explorer</div>
+                <h3 id="oa-explorer-title">Explore the research behind OpenAssembler.</h3>
+                <p>Four focused views cover the compiler pipeline, A100 benchmarks, SM80 instruction details, and documentation.</p>
+              </div>
+              <a class="btn btn-primary" href="/projects/openassembler-explorer.html">Open Research Explorer <svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
+            </div>
+          </section>
+        </article>
+
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+
+
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

@@ -253,12 +253,12 @@ def page_head(title: str, description: str, canonical: str, with_viz: bool = Fal
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#fbfbfd">
-  <script>try{{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#0b0c0e":"#fbfbfd"}}catch(e){{}}</script>
+  <meta name="theme-color" content="#f6f0ff">
+  <script>try{{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}}catch(e){{}}</script>
   <meta name="description" content="{html.escape(description, quote=True)}">
   <link rel="canonical" href="{html.escape(canonical, quote=True)}">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <script src="/app.js?v=20261207b" defer></script>{viz_tag}
+  <script src="/app.js?v=20261210b" defer></script>{viz_tag}
   <title>{html.escape(title)}</title>
 </head>"""
 
@@ -526,6 +526,7 @@ def build_posts() -> list[dict[str, object]]:
     urls = [
         f"{SITE_URL}/",
         f"{SITE_URL}/projects/",
+        f"{SITE_URL}/projects/openassembler.html",
         f"{SITE_URL}/blog/",
         f"{SITE_URL}/blog/technical/",
         f"{SITE_URL}/blog/insights/",

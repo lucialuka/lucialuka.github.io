@@ -26,7 +26,7 @@ const themeMeta = $('meta[name="theme-color"]');
 function applyTheme(theme, persist) {
   document.documentElement.dataset.theme = theme;
   if (themeMeta) {
-    themeMeta.content = theme === 'dark' ? '#0b0c0e' : '#fbfbfd';
+    themeMeta.content = theme === 'dark' ? '#000000' : '#f6f0ff';
   }
   if (themeToggle) {
     themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
@@ -43,31 +43,6 @@ applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
-  });
-}
-
-// Keep the embedded OpenAssembler explorer in sync with this page's theme and height.
-const explorerFrame = $('#oa-explorer-frame');
-if (explorerFrame) {
-  const sendExplorerTheme = () => {
-    explorerFrame.contentWindow?.postMessage({
-      type: 'oa-explorer:theme',
-      theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
-    }, window.location.origin);
-  };
-
-  explorerFrame.addEventListener('load', sendExplorerTheme);
-  new MutationObserver(sendExplorerTheme).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['data-theme']
-  });
-
-  window.addEventListener('message', event => {
-    if (event.origin !== window.location.origin || event.source !== explorerFrame.contentWindow) return;
-    if (event.data?.type !== 'oa-explorer:height') return;
-    const height = Number(event.data.height);
-    if (!Number.isFinite(height)) return;
-    explorerFrame.style.height = `${Math.min(16000, Math.max(680, Math.ceil(height)))}px`;
   });
 }
 
@@ -110,8 +85,6 @@ if (menuToggle && mobileNav) {
 // Desktop Blog dropdown hover-bridge & grace timer
 $$('.nav-branch').forEach(branch => {
   let closeTimer = null;
-  const trigger = $('.nav-link', branch);
-  const dropdown = $('.nav-dropdown', branch);
   const open = () => {
     if (closeTimer) {
       window.clearTimeout(closeTimer);
@@ -125,13 +98,8 @@ $$('.nav-branch').forEach(branch => {
       branch.classList.remove('is-open');
     }, 320);
   };
-  [branch, trigger, dropdown].forEach(el => {
-    if (!el) return;
-    el.addEventListener('mouseenter', open);
-    el.addEventListener('mousemove', open);
-  });
+  branch.addEventListener('mouseenter', open);
   branch.addEventListener('mouseleave', scheduleClose);
-  if (dropdown) dropdown.addEventListener('mouseleave', scheduleClose);
   branch.addEventListener('focusin', open);
   branch.addEventListener('focusout', event => {
     if (!branch.contains(event.relatedTarget)) scheduleClose();
