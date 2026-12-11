@@ -2275,24 +2275,6 @@ body {
   line-height: 1.35;
 }
 
-.oa-benchmark-panel {
-  margin-top: 0;
-}
-
-.oa-benchmark-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.oa-benchmark-note {
-  margin-top: 16px;
-  color: var(--ink-muted);
-  font-size: 13px;
-  line-height: 1.55;
-}
-
 .oa-detail-return {
   margin-top: 16px;
 }
@@ -2332,10 +2314,6 @@ body {
   .oa-stat-card {
     min-height: 104px;
     padding: 15px;
-  }
-
-  .oa-benchmark-panel {
-    padding: 18px;
   }
 }
 

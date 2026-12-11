@@ -37,7 +37,7 @@ export function TabsBridge({ group, buttons, keyName, label }: {
       options={options}
       value={value}
       size="lg"
-      className="max-w-full flex-wrap"
+      className="max-w-full"
       onValueChange={(next) => {
         setValue(next);
         const index = options.findIndex((option) => option.value === next);

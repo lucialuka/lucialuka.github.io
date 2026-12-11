@@ -108,7 +108,7 @@ function SearchDialog() {
 function BlogDropdown({ entries }: { entries: BlogEntry[] }) {
   const [Menu, setMenu] = useState<BlogMenuComponent | null>(null);
   const [open, setOpen] = useState(false);
-  const preload = () => { void loadBlogMenu(); };
+  const preload = () => { void loadBlogMenu().catch(() => {}); };
   const openMenu = () => {
     setOpen(true);
     loadBlogMenu().then((module) => setMenu(() => module.BlogDropdown));
@@ -228,7 +228,7 @@ function scanPage(root: ParentNode = document): number {
   });
 
   findAll<HTMLAnchorElement>(root, 'a.btn, a.btn-ghost, a.nav-link, .mobile-nav a, a.profile-github-link').forEach((source) => {
-    if (source.dataset.liquidMounted) return;
+    if (source.dataset.liquidMounted || source.closest('[data-glass-host], [data-glass-popup], [data-glass-skip], [data-glass-item]')) return;
     const isNav = source.matches('.nav-link');
     const isMobile = Boolean(source.closest('.mobile-nav'));
     const isDropdown = Boolean(source.closest('.nav-dropdown'));
@@ -344,7 +344,7 @@ function scanPage(root: ParentNode = document): number {
   });
 
   findAll<HTMLButtonElement>(root, 'button:not([data-liquid-mounted]):not([data-glass-host])').forEach((source) => {
-    if (source.closest('.liquid-legacy-source, [data-glass-popup], [data-glass-skip], [data-glass-item]')) return;
+    if (source.closest('.liquid-legacy-source, [data-glass-host], [data-glass-popup], [data-glass-skip], [data-glass-item]')) return;
     const host = document.createElement('span');
     host.className = 'liquid-button-host';
     source.before(host);
@@ -353,7 +353,7 @@ function scanPage(root: ParentNode = document): number {
       portals.push({
         key: nextKey('copy'),
         node: createPortal(
-          <Suspense fallback={<GlassButton material="tinted" className="bg-sky-600 text-white" pull={false} onClick={() => navigator.clipboard.writeText('LucasFang2@outlook.com')}>Copy email</GlassButton>}>
+          <Suspense fallback={<GlassButton material="tinted" className="w-72 bg-sky-600 text-white" pull={false} onClick={() => navigator.clipboard.writeText('LucasFang2@outlook.com')}>Copy email</GlassButton>}>
             <LazyCopyEmailButton />
           </Suspense>,
           host,

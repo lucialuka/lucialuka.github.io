@@ -4,7 +4,7 @@ export function CopyEmailButton() {
   return (
     <GlassActionButton
       material="tinted"
-      className="bg-sky-600 text-white"
+      className="w-72 bg-sky-600 text-white"
       pendingLabel="Copying"
       successLabel="Copied"
       errorLabel="Copy failed"

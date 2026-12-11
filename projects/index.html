@@ -91,7 +91,7 @@
               </div>
               <h2 style="font-size:clamp(30px,4vw,44px);">OpenAssembler</h2>
               <p>
-                An independent compiler that turns whole PyTorch repositories and custom kernels into native NVIDIA SM80 SASS and runnable cubins. The overview highlights community reach and measured A100 performance.
+                An independent compiler that turns whole PyTorch repositories and custom kernels into native NVIDIA SM80 SASS and runnable cubins. This overview covers the project and repository activity; benchmarks and compiler internals live on the detail page.
               </p>
             </div>
             <div class="oa-overview-actions">
@@ -104,33 +104,6 @@
             <div data-stat="stars" data-value="234" data-label="GitHub stars"></div>
             <div data-stat="forks" data-value="24" data-label="GitHub forks"></div>
             <div data-stat="clones" data-value="2k+" data-label="GitHub clones"></div>
-            <div data-stat="faster" data-value="19 / 20" data-label="A100 workloads faster than TorchInductor"></div>
-            <div data-stat="speedup" data-value="1.3–5.0×" data-label="Measured whole-model speedup"></div>
-            <div data-stat="enqueue" data-value="52 µs" data-label="Causal-decoder forward enqueue" data-note="Down from 429 µs"></div>
-          </div>
-
-          <div class="bench-panel oa-benchmark-panel">
-            <div class="bench-controls">
-              <div>
-                <div class="eyebrow">Performance · A100-40GB</div>
-                <h3 style="font-size:20px;margin-top:4px;">Whole-model benchmark results</h3>
-                <p style="font-size:13.5px;color:var(--ink-muted);margin-top:5px;">Microseconds per step across ten train and inference cases. Lower bars are faster; model runs are measured against TorchInductor.</p>
-              </div>
-              <div class="oa-benchmark-tabs">
-                <div class="segmented" role="group" aria-label="Execution phase">
-                  <button type="button" data-bench-phase="train" aria-pressed="true">Training</button>
-                  <button type="button" data-bench-phase="infer" aria-pressed="false">Inference</button>
-                </div>
-                <div class="segmented" role="group" aria-label="Compiler snapshot">
-                  <button type="button" data-bench-rev="final" aria-pressed="true">v0.4 Final</button>
-                  <button type="button" data-bench-rev="baseline" aria-pressed="false">Baseline</button>
-                </div>
-              </div>
-            </div>
-            <div class="bench-rows" id="oa-bench-rows"></div>
-            <p class="oa-benchmark-note">
-              <strong>Measured boundary:</strong> CUDA-graph replay matched direct launches bit-for-bit across six steps per case. <code>causal_decoder · standard</code> inference is 0.95× Inductor due to FP32 LM-head GEMM throughput; OpenAssembler does not outperform the reference on every workload.
-            </p>
           </div>
         </article>
 
