@@ -246,7 +246,7 @@ def render_markdown(md: str) -> str:
 
 
 def page_head(title: str, description: str, canonical: str, with_viz: bool = False) -> str:
-    viz_tag = '\n  <script src="/visualizations.js?v=20261207c" defer></script>' if with_viz else ""
+    viz_tag = '\n  <script src="/visualizations.js?v=20261211a" defer></script>' if with_viz else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>

@@ -289,7 +289,7 @@ function scanPage(root: ParentNode = document): number {
   });
 
   const groups = new Set<HTMLElement>();
-  findAll<HTMLElement>(root, '.segmented, .pipeline-grid, .ladder-grid, .workflow-pills, .bit-bar, .stack-controls, #tabs, #doc-filters').forEach((group) => groups.add(group));
+  findAll<HTMLElement>(root, '.segmented, .pipeline-grid, .workflow-pills, .bit-bar, .stack-controls, #tabs, #doc-filters').forEach((group) => groups.add(group));
   findAll<HTMLButtonElement>(root, 'button[aria-pressed]').forEach((button) => {
     if (button.parentElement) groups.add(button.parentElement);
   });
@@ -304,7 +304,6 @@ function scanPage(root: ParentNode = document): number {
     const label = group.getAttribute('aria-label')
       || (group.id === 'oa-pipeline-steps' ? 'Compiler stage' : '')
       || (group.id === 'gt-pills' ? 'Grand Tool pipeline phase' : '')
-      || (group.id === 'ladder-steps' ? 'Engineering era' : '')
       || (isExplorerTabs ? 'OpenAssembler explorer section' : '')
       || (isDocFilters ? 'Documentation audience filter' : '')
       || 'Choose an option';
