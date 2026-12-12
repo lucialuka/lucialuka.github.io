@@ -43,7 +43,7 @@ jobs:
       - name: Prepare the static site
         run: |
           cp -R assets/. dist/assets/
-          cp app.js visualizations.js robots.txt sitemap.xml .nojekyll dist/
+          cp app.js visualizations.js robots.txt sitemap.xml CNAME .nojekyll dist/
           find dist/blog -name '*.md' -delete
       - name: Upload site
         uses: actions/upload-pages-artifact@v3

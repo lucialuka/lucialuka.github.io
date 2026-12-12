@@ -3,6 +3,14 @@ import { GlassCard } from '@/components/liquid-glass';
 import { GlassTabs } from '@/components/liquid-glass/glass-tabs';
 import { RangeSlider } from '@/components/liquid-glass/controls/RangeSlider';
 
+function tabLabel(button: HTMLButtonElement) {
+  const strong = button.querySelector('strong');
+  if (strong?.textContent?.trim()) return strong.textContent.trim();
+  const clone = button.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('small, svg, [aria-hidden="true"]').forEach((node) => node.remove());
+  return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+}
+
 export function TabsBridge({ group, buttons, keyName, label }: {
   group: HTMLElement;
   buttons: HTMLButtonElement[];
@@ -25,11 +33,10 @@ export function TabsBridge({ group, buttons, keyName, label }: {
     return () => observer.disconnect();
   }, [buttons, group, keyName]);
 
-  const options = buttons.map((button, index) => {
-    const clone = button.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('small, svg, [aria-hidden="true"]').forEach((node) => node.remove());
-    return { value: valueFor(button, index), label: (clone.textContent || '').replace(/\s+/g, ' ').trim() };
-  });
+  const options = buttons.map((button, index) => ({
+    value: valueFor(button, index),
+    label: tabLabel(button),
+  }));
 
   return (
     <GlassTabs

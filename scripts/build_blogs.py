@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOG_DIR = ROOT / "blog"
-SITE_URL = "https://lucialuka.github.io"
+SITE_URL = "https://lucaf.me"
 
 ICONS_SVG = """  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -527,6 +527,7 @@ def build_posts() -> list[dict[str, object]]:
         f"{SITE_URL}/",
         f"{SITE_URL}/projects/",
         f"{SITE_URL}/projects/openassembler.html",
+        f"{SITE_URL}/projects/openassembler-explorer.html",
         f"{SITE_URL}/blog/",
         f"{SITE_URL}/blog/technical/",
         f"{SITE_URL}/blog/insights/",

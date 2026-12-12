@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://lucialuka.github.io/</loc></url>
-  <url><loc>https://lucialuka.github.io/projects/</loc></url>
-  <url><loc>https://lucialuka.github.io/projects/openassembler.html</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/technical/</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/insights/</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/technical/gossip-kd-convergence.html</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/technical/openassembler-architecture.html</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/technical/sm80-reverse-engineering.html</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/insights/AGI-chaos.html</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/insights/engineering-in-ai-era.html</loc></url>
-  <url><loc>https://lucialuka.github.io/blog/insights/work-engineer-ai.html</loc></url>
-  <url><loc>https://lucialuka.github.io/connect/</loc></url>
+  <url><loc>https://lucaf.me/</loc></url>
+  <url><loc>https://lucaf.me/projects/</loc></url>
+  <url><loc>https://lucaf.me/projects/openassembler.html</loc></url>
+  <url><loc>https://lucaf.me/projects/openassembler-explorer.html</loc></url>
+  <url><loc>https://lucaf.me/blog/</loc></url>
+  <url><loc>https://lucaf.me/blog/technical/</loc></url>
+  <url><loc>https://lucaf.me/blog/insights/</loc></url>
+  <url><loc>https://lucaf.me/blog/technical/gossip-kd-convergence.html</loc></url>
+  <url><loc>https://lucaf.me/blog/technical/openassembler-architecture.html</loc></url>
+  <url><loc>https://lucaf.me/blog/technical/sm80-reverse-engineering.html</loc></url>
+  <url><loc>https://lucaf.me/blog/insights/AGI-chaos.html</loc></url>
+  <url><loc>https://lucaf.me/blog/insights/engineering-in-ai-era.html</loc></url>
+  <url><loc>https://lucaf.me/blog/insights/work-engineer-ai.html</loc></url>
+  <url><loc>https://lucaf.me/connect/</loc></url>
 </urlset>
