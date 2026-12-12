@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f0ff">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="description" content="A human-centered case for engineers to understand, control, and align AI-generated systems as models become more capable.">
+  <link rel="canonical" href="https://lucaf.me/blog/insights/eng-in-ai-all.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <script src="/app.js?v=20261210b" defer></script>
+  <title>Will Engineering Disappear in the Post-AI Era—and What Should Engineers Do? — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/">Blog</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/insights/">Insights &amp; Opinions</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">Engineering in the Post-AI Era</span>
+      </nav>
+    </div>
+
+    <article class="prose">
+      <div class="container-narrow">
+        <header class="prose-header reveal">
+          <div class="eyebrow">Insights &amp; Opinions · 03 · Engineering &amp; AI</div>
+          <h1>Will Engineering Disappear in the Post-AI Era—and What Should Engineers Do?</h1>
+          <p class="lede">A human-centered case for engineers to understand, control, and align AI-generated systems as models become more capable.</p>
+          <div class="article-meta" style="margin-top:14px;"><span class="pill">AI Alignment</span><span class="pill">Control Engineering</span><span class="pill">Engineering</span><span>Opinions &amp; Perspectives · Human-Centered AI</span></div>
+        </header>
+
+        <div class="prose-body">
+<p>Some people argue that most of the engineering work do not done by Ai using a fraction of cost and time. Mostly true, AI is, in fact, good at everything that is easy to verify, from the most difficult math problems to CAD design. Many engineers and scientists think that their career and their work is no longer scarce and they lost the purpose of keep on working on the area that they love. They face existence crisis, and they should not be. In the AI era and even more in the post-AI era, engineers have greater missions, to not just work for capitalists to produce quality goods, but to make sure that humanity is in control of AI and AI will benefit all humanity.</p>
+<p>The following discussion is not about unemployment or other social issues (which I will write a blog about sooner or later), it is just thoughts about engineering in the future and how human should use AI.</p>
+<h2>It is incorrect and almost stupid to say “the existence of humanity is a transition phase to silicon based creatures”.</h2>
+<p>We as human, should at least have some basic respect to ourselves. AI IS A TOOL, not your master and is your “slave”. Some may argue that “AI can not be aligned with human interests because the intelligence gap between human and AI will be bigger than the intelligence between human and ants. Since human will not align with ants, AI, in the same story, will not align with human”. They miss an important thing, human is not created from ants, but it is human engineers and scientists that create AI. Also, human is not “trained” or educated on ants’ or any other creatures’ natural languages and artifacts, but AI (at least the transformer alike architecture) is trained on human natural languages, and is created to imitate human talking and reasoning. I’m human centric, and all of us should be human centric because human is a continuous creature that have free thought and its purpose of existence is totally depend on human individuals. While AI (if it has a life) is discrete, who only exist when a human call it to execute a task, and its purpose of existence is TOTALLY depend on what the human who call it what it to do. Yes, Any machine that outperforms humans in its domain makes us feel small, just like heavy industrial machinery can kill an operator if it malfunctions. Having &quot;control&quot; over a system simply means its behavior stays subservient to our intent. At bottom, AI is a statistical simulation trained on human thought and languages. Humans cannot lift a 10-ton boulder, so we built machines to lift it, and then we built control systems to govern those machines. The exact same kind of control engineering will emerge for AI.</p>
+<h2>It is incorrect and absurd to view AI as a black box, not matter it is now or in the future, and it is us engineers’ and scientists’ work to ensure that it is and will never be a black box and human have full control of it.</h2>
+<p>Some may argue that if we human had to understand fire before using it, then human will not go through any evolution and would probably remain chimps. Well, human did not deliberately discover fire, it is not invented by human or created by human invented artifacts. Fire had always be there well before money ever existed. Human discover them rather than inventing them from scratch, including some medicines like cowpox and aspirin (which is synthesize from willow bark). For human invent objects including electrical motor and electricity generators, scientists first discovered the phenomenon, then understood it throughout and only after that they (along with engineers) optimize the structure so large scale industrial implementations could become reality. Historically, disaster had taken place when decision makers do not understand the underlying mechanism before putting the technology into implementation like the Introduction of Cane Toads to Australia, which turned into a catastrophic incident, as well as those so-called “medical treatment” in medieval times to cure the Black Death, which do actually nothing but making patients suffered even more. In fact, AI and AI created artifacts worth even more caution and verification than those mentioned mechanism because AI have the ability to get everything in the internet and are FASTER, SMARTER and more EMOTIONLESS than human beings. In the past, using fire before understanding what will happen could at worst burn down a shelter, using electricity before understanding it could at worst injure a couple of workers in a factory, using medicine before understanding the mechanism can lead death of a patient, the pattern is obvious, when human are discovering and inventing more complicated artifacts, the cost of not understanding the mechanism before scaling implementation grows exponentially. And now we have AI, which can invent and discover new way more complicated artifacts that probably contain mechanism that are not well-understood by human scientists and engineers. Well, it can be hard to make AI fully align with human’s interest, and we should definitely put in effort into this, but as the model grow more capable, what happens in the latent space will be way more not-explainable than what we have not. Thus, we should put in more efforts into AI created artifacts, especially those that have a direct influence on human life as AI’s misalignment may not necessarily hurt human because it is be worst something that exist in cloud, but for its artifacts, we need to understand its underlying mechanism, how to control it, are there any backdoors in that system etc. Indeed, understanding those mechanism created or discovered by AI can be hard, but with AI, the capability of engineers are grow significantly. We do not necessarily need a brain computer interface, as ordinary AI can explain a complicated mechanism, breakdown complex system details and run simulation. See? Human grow as AI grows. Even in ages without AI, math PhD students find the proof of the Geometric Langlands conjecture (which is purely written by human mathematicians) brutally hard to follow, yet that doesn’t mean humans are biologically incapable of understanding it. Difficulty is not a mystical wall.</p>
+<p>In the end, AI is a TOOL, not a creature, it does not and should not have any human rights, and the purpose of its existence is to SERVE and BENEFIT humanity. Engineers, no matter we are giving credits or not, should do this heavy task of understanding, controlling and aligning AI as it can be the last important thing for humanity.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
