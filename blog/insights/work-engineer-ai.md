@@ -1,5 +1,5 @@
 ---
-title: What Work Should Engineers in the AI Era Do?
+title: Future Engineering -- A Human-Centric View
 summary: Why superintelligence won't become an unknowable black box that forces BCIs onto engineers—and why our core job becomes verification, preventing reward hacking, and building control systems over human-built tools.
 badge: 02 · Engineering Role
 meta: Opinions & Perspectives · Human-Centric AI

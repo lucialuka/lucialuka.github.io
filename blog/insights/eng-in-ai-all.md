@@ -1,5 +1,5 @@
 ---
-title: Will Engineering Disappear in the Post-AI Era—and What Should Engineers Do?
+title: The Future Engineers
 summary: A human-centered case for engineers to understand, control, and align AI-generated systems as models become more capable.
 badge: 03 · Engineering & AI
 meta: Opinions & Perspectives · Human-Centered AI
