@@ -6,11 +6,11 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f0ff">
   <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
-  <meta name="description" content="Why weight averaging breaks across heterogeneous peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data engineering shrinks disagreement 40–61×.">
+  <meta name="description" content="Why parameter averaging fails across mismatched peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data filtering cuts disagreement 40–61×.">
   <link rel="canonical" href="https://lucaf.me/blog/technical/gossip-kd-convergence.html">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <script src="/app.js?v=20261210b" defer></script>
-  <script src="/visualizations.js?v=20261211a" defer></script>
+  <script src="/visualizations.js?v=20261217a" defer></script>
   <title>Function-Space Consensus: Convergence of Asynchronous P2P Gossip Distillation — Lucas Fang</title>
 </head>
 <body>
@@ -74,25 +74,25 @@
     <article class="prose">
       <div class="container-narrow">
         <header class="prose-header reveal">
-          <div class="eyebrow">Technical Blog · 03 · Decentralized ML</div>
+          <div class="eyebrow">Technical Blog · 04 · Decentralized ML</div>
           <h1>Function-Space Consensus: Convergence of Asynchronous P2P Gossip Distillation</h1>
-          <p class="lede">Why weight averaging breaks across heterogeneous peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data engineering shrinks disagreement 40–61×.</p>
+          <p class="lede">Why parameter averaging fails across mismatched peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data filtering cuts disagreement 40–61×.</p>
           <div class="article-meta" style="margin-top:14px;"><span class="pill">arXiv:2609.01952</span><span class="pill">UCSC Inter-Networking Research Group</span><span>UCSC Research · arXiv:2609.01952</span></div>
         </header>
 
         <div class="prose-body">
-<p>Traditional decentralized SGD breaks the moment edge peers run different model architectures. During my internship at the UCSC Inter-Networking Research Group, we shifted consensus from parameter vectors to prediction functions—and proved how asynchronous gossip distillation contracts disagreement.</p>
-<h2>1. The Wall Parameter Averaging Hits</h2>
-<p>In decentralized SGD or Federated Averaging, peers collaborate by averaging weight tensors: <code>w_i ← Σ a_ij w_j</code>. That algebra assumes every node shares the exact same parameter dimensions and layer topology. On real heterogeneous networks—where one node runs a compact MLP, another runs a narrow ResNet, and a third runs a small attention model—direct parameter averaging is undefined.</p>
-<p><strong>Knowledge Distillation (KD)</strong> sidesteps that structural mismatch by exchanging soft predictions (logits) over a shared reference set instead of raw weights. Yet without a central server or synchronous rounds, does asynchronous peer-to-peer (P2P) gossip KD actually converge?</p>
-<h2>2. Moving Consensus Into Function Space</h2>
-<p>Instead of tracking Euclidean distances between incompatible weight matrices, we modeled each peer&#x27;s predictor as a point inside a <strong>Hilbert space of functions</strong> evaluated under a reference measure. Each pairwise gossip distillation step acts as a <strong>geometric contraction operator</strong> in logit space: a student pulls its predictive distribution toward a peer&#x27;s soft outputs while continuing local SGD updates on its private task data.</p>
-<blockquote><p><strong>Convergence Guarantee:</strong> Under standard smoothness, bounded variance, and realizability alignment assumptions, time-averaged functional stationarity and pairwise disagreement decay at <strong>O(1 / ηT)</strong> toward an asymptotic neighborhood of <strong>O(η) + O(B_f²) + O(ζ_f²)</strong>, where <code>B_f</code> measures model-class expressivity gap and <code>ζ_f</code> measures persistent local data heterogeneity.</p></blockquote>
+<p>Standard decentralized SGD breaks down as soon as edge nodes run different model architectures. During my internship with the UCSC Inter-Networking Research Group, we moved node consensus from raw parameter vectors into prediction function space and proved convergence bounds for asynchronous peer-to-peer gossip distillation.</p>
+<h2>1. Why Parameter Averaging Breaks Across Heterogeneous Nodes</h2>
+<p>In decentralized SGD or Federated Averaging, peers merge updates by taking weighted averages of model weights: <code>w_i ← Σ a_ij w_j</code>. That operation only makes sense when every peer stores identical tensor shapes and layer layouts. On heterogeneous networks, one node may run a small MLP, another a compact ResNet, and a third a lightweight attention model, making coordinate-wise weight averaging undefined.</p>
+<p><strong>Knowledge Distillation (KD)</strong> avoids architectural lock-in by trading soft logit predictions on a shared reference set rather than raw weight tensors. The open theoretical question was whether asynchronous peer-to-peer (P2P) gossip KD still converges without a central coordinator or synchronized rounds.</p>
+<h2>2. Tracking Consensus in Function Space</h2>
+<p>Rather than measuring Euclidean distance between incompatible weight matrices, we modeled each peer&#x27;s predictor inside a <strong>Hilbert space of functions</strong> evaluated over a reference measure. Each pairwise gossip step acts as a <strong>contraction operator</strong> in logit space: a student pulls its output distribution toward a neighbor&#x27;s soft predictions while keeping local SGD steps on its own private data.</p>
+<blockquote><p><strong>Convergence Bound:</strong> Under standard smoothness, bounded variance, and realizability alignment assumptions, time-averaged functional stationarity and pairwise disagreement decay at <strong>O(1 / ηT)</strong> toward an asymptotic neighborhood of <strong>O(η) + O(B_f²) + O(ζ_f²)</strong>, where <code>B_f</code> reflects model-class expressivity differences and <code>ζ_f</code> reflects persistent local data heterogeneity.</p></blockquote>
 <h2>3. Interactive Function-Space Simulator</h2>
-<p>Step through asynchronous P2P gossip rounds below to compare isolated training against P2P Knowledge Distillation, and see how filtering noise via independent and identically distributed (IID) reference-data engineering tightens convergence into the ~5% neighborhood of the theoretical curve:</p>
+<p>Step through asynchronous P2P gossip rounds below to compare isolated local training, unfiltered gossip KD, and IID reference-filtered gossip convergence toward the ~5% theoretical neighborhood:</p>
 <div data-viz="gossip-sim"></div>
-<h2>4. Integrating Network Simulation &amp; IID Noise Filtering</h2>
-<p>Proving a theorem on paper is only half the problem; real decentralized networks drop packets, drift asynchronously, and suffer from noisy soft-target estimates. By integrating realistic network simulation protocols directly into the decentralized learning testbed and engineering IID reference batches, we brought empirical noise into a <strong>~5% neighborhood</strong> of the theoretical <code>O(1/T)</code> curve down to a predictable noise floor—achieving <strong>40–61× lower function-space disagreement</strong> across homogeneous, width-heterogeneous, and mixed-family model topologies compared to isolated peers.</p>
+<h2>4. Network Simulation and IID Noise Filtering</h2>
+<p>Convergence proofs assume clean stochastic estimates, while deployed P2P networks experience dropped messages, clock skew, and noisy teacher logits. By integrating network simulation directly into the training testbed and curating IID reference batches, we pulled empirical disagreement down into a <strong>~5% neighborhood</strong> of the <code>O(1/T)</code> rate. Across homogeneous, width-heterogeneous, and mixed-family topologies, disagreement dropped by <strong>40–61×</strong> compared with isolated training.</p>
 <p>Read the full paper on <a href="https://arxiv.org/abs/2609.01952" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">arXiv:2609.01952</a>.</p>
         </div>
       </div>

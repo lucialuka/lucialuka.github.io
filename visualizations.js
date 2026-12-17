@@ -6,6 +6,26 @@
 
   // Render templates for Markdown <!-- viz:... --> slots
   const vizTemplates = {
+    'oa-top-down-arch': () => `
+      <div class="viz-card" id="oa-top-down-root">
+        <div class="viz-header">
+          <div>
+            <h4>Fig 1. OpenAssembler Top-to-Bottom Execution Stack</h4>
+            <span style="font-size:12.5px;color:var(--ink-muted);">Click any layer to inspect what goes in, what happens, and what comes out.</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Architecture layer selector">
+            <button type="button" data-oa-layer="all" aria-pressed="true">Overview</button>
+            <button type="button" data-oa-layer="0" aria-pressed="false">1 · Entry</button>
+            <button type="button" data-oa-layer="1" aria-pressed="false">2 · Frontends</button>
+            <button type="button" data-oa-layer="2" aria-pressed="false">3 · Lowering</button>
+            <button type="button" data-oa-layer="3" aria-pressed="false">4 · Encoder</button>
+            <button type="button" data-oa-layer="4" aria-pressed="false">5 · Runtime</button>
+          </div>
+        </div>
+        <div class="oa-arch-stack" id="oa-arch-stack" data-glass-skip></div>
+        <div class="bit-inspector-readout" id="oa-arch-readout"></div>
+      </div>
+    `,
     'dual-frontend': () => `
       <div class="viz-card">
         <div class="viz-header">
@@ -387,7 +407,7 @@
       },
       run: {
         desc: 'isa/ packs exact 128-bit SM80 words into the admitted .text section, verifies native ownership, and replays per-phase CUDA graphs with a guarded forward fast path (429 us -> 52 us enqueue).',
-        code: 'openassembler> run /path/to/repo --backend modal --verify-application\n[OA] 5,461 tests · 0 Triton/Inductor/cuBLAS fallback · bit-exact graph replay'
+        code: 'openassembler> run /path/to/repo --backend modal --verify-application\n[OA] 5,848 local tests · 0 Triton/Inductor/cuBLAS fallback · bit-exact graph replay'
       }
     };
     $$('#oa-pipeline-steps button').forEach(btn => {
@@ -689,5 +709,126 @@
       });
     });
     renderCtrl('control');
+  }
+
+  // 10. Technical Blog: OpenAssembler Top-to-Bottom Architecture Explorer
+  const oaTopDownRoot = $('#oa-top-down-root');
+  if (oaTopDownRoot) {
+    const stackEl = $('#oa-arch-stack', oaTopDownRoot);
+    const readoutEl = $('#oa-arch-readout', oaTopDownRoot);
+    const layers = [
+      {
+        title: 'CLI, Orchestration & Discovery Harness',
+        modules: 'project.py · repository.py · modelfront/discovery*.py',
+        pill: 'Zero-TOML + 3-Gate CEGIS',
+        summary: 'Scans tracked files safely with static AST rules and optionally resolves ambiguous repos via a bounded assistant.',
+        inText: 'A PyTorch repository path or kernel source, plus optional --discovery-assistant {local,nemotron,ollama,hybrid} and auto/rich/plain/quiet stage UI modes.',
+        workText: 'Walks tracked files via stdlib AST without executing repo code. Enforces a 150M-param static RAM guard. If static discovery is ambiguous, the opt-in 3-gate CEGIS loop runs local ML (17/17 contract recovery, 4/4 negative rejection across 21 repos), Ollama, or client-only Nemotron (at most 3 rounds).',
+        outText: 'A verified model entrypoint contract plus live @@OA_STAGE@@ checklists across local, SSH, or Modal workers.'
+      },
+      {
+        title: 'Two Converging Frontends',
+        modules: 'pyfront/ · cppfront.py · ptx/ · modelfront/graph.py',
+        pill: 'Kernels & PyTorch Models',
+        summary: 'Standalone @kernel Python, .cu extensions, and PTX converge with CPU-traced PyTorch graphs and symbolic autodiff.',
+        inText: 'Typed @kernel/@device Python functions, CUDA .cu files, raw PTX, or PyTorch modules with @custom_op hooks.',
+        workText: 'cppfront.py isolates host C++ blocks with #if 0 and supplies 14 PyTorch extension .cu stub headers. On the model route, CPU OAFxTracer captures the forward graph, builds symbolic backward passes with allow_inplace SSA lowering, and rejects unsupported ops explicitly.',
+        outText: 'A unified kernel IR ready for target-specific SM80 optimization and scheduling.'
+      },
+      {
+        title: 'Middle Passes & SM80 Backend',
+        modules: 'opt/ · backend/ · backend/tensor.py',
+        pill: 'RA (R0..R249) + Scoreboards',
+        summary: 'Runs loop unrolling, Z3-verified integer math lowering, register allocation, latency scheduling, and tensor epochs.',
+        inText: 'Target-independent SSA ops for both scalar SIMT warps and warp-wide tensor-core workloads.',
+        workText: 'Applies 4x loop unroll and Z3-proved 32-bit divconst lowering (66 cases across 65 ptxas_fragments). Allocates R0..R249 registers with bounded 256-slot local stack spills, models 6 SM80 scoreboards, emits BSSY/BSYNC reconvergence barriers, and schedules HMMA.16816, LDGSTS, and LDSM epochs with 15-cycle drains.',
+        outText: 'Scheduled SM80 instruction stream with explicit stall counts, dependency barriers, and register indices.'
+      },
+      {
+        title: '128-Bit Encoder, ELF Splicer & Emulator',
+        modules: 'isa/ · container/ · emu/ · native_ownership.py',
+        pill: '627 Templates · ABI v7 & v8',
+        summary: 'Encodes native 128-bit Ampere words, splices .text into CUDA 12/13 cubins, logs provenance, and tests execution in software.',
+        inText: 'Scheduled SM80 ops plus a donor ELF cubin container supporting CUDA <=12.x ABI v7 or CUDA 13.0+ ABI v8.',
+        workText: 'Encoder("sm_80") uses 627 scalar templates across 86 base mnemonics (learned from 13,800 records and 136 bit-flip seeds) plus 54 tensor templates. Replaces .text.<kernel>, writes SHA-256 hashes into manifest.json, and checks behavior on a CTA SASS emulator with 0xdeadbeef register poison and IEEE-754 Fraction + 24-bit RZ tensor math.',
+        outText: 'Self-owned executable cubin carrying only OpenAssembler-emitted machine code.'
+      },
+      {
+        title: 'Driver Runtime & Specialized Kernels',
+        modules: 'modelfront/runtime.py · replay.py · gpu/ · gemm*.py',
+        pill: 'Direct libcuda · CUDA Graphs',
+        summary: 'Launches owned cubins directly over libcuda.so.1 with CUDA graphs, zero host-sync loops, and fused decode/shortlist ops.',
+        inText: 'Verified cubins, a 4,096-entry argument cache, and input tensors on local, SSH, or Modal A100 workers.',
+        workText: 'Executes via ctypes libcuda.so.1 with zero Triton, TorchInductor, ptxas, or cuBLAS fallback. Uses per-phase CUDA graphs (cuGraphExecKernelNodeSetParams), _fast_forward, on-device _STATUS_OPS index checks, TrainingReplay, DecodeSession, and December fused decode attention (31.23 us attn at 8,192 keys) and shortlist training ops.',
+        outText: 'Trained weights or inference outputs (5,848 local tests passing; 23/24 Dec 7 small & standard wins vs TorchInductor).'
+      }
+    ];
+
+    let activeIdx = 'all';
+
+    function renderTopDown() {
+      const isSingle = activeIdx !== 'all';
+      stackEl.dataset.dimInactive = String(isSingle);
+      stackEl.innerHTML = layers.map((layer, idx) => {
+        const pressed = String(activeIdx) === String(idx);
+        const arrow = idx < layers.length - 1 ? '<div class="oa-arch-arrow" aria-hidden="true">↓</div>' : '';
+        return `
+          <button type="button" class="oa-arch-layer" data-oa-card="${idx}" aria-pressed="${pressed}">
+            <span class="oa-arch-num">${idx + 1}</span>
+            <span class="oa-arch-main">
+              <strong>${layer.title}</strong>
+              <span>${layer.summary} · <code>${layer.modules}</code></span>
+            </span>
+            <span class="pill ${pressed ? 'pill-accent' : ''}">${layer.pill}</span>
+          </button>
+          ${arrow}
+        `;
+      }).join('');
+
+      $$('[data-oa-card]', stackEl).forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.oaCard;
+          activeIdx = activeIdx === val ? 'all' : val;
+          syncButtons();
+          renderTopDown();
+        });
+      });
+
+      if (!isSingle) {
+        readoutEl.innerHTML = `
+          <strong>Full Flow (Top to Bottom)</strong>: Point <code>openassembler</code> at a repo -> scan files safely without importing untrusted code -> converge custom kernels and CPU-traced PyTorch graphs onto one IR -> schedule registers, barriers, and tensor epochs -> encode 128-bit SM80 SASS into CUDA 12/13 cubins -> launch through <code>libcuda.so.1</code> with CUDA graphs.
+          <div style="margin-top:8px;font-size:12.5px;color:var(--ink-muted);">Select any numbered layer above to inspect its exact modules, data flow, and verification boundaries.</div>
+        `;
+      } else {
+        const l = layers[Number(activeIdx)];
+        readoutEl.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+            <strong>Layer ${Number(activeIdx) + 1}: ${l.title}</strong>
+            <code>${l.modules}</code>
+          </div>
+          <div class="oa-arch-detail-grid">
+            <div class="oa-arch-detail-col"><small>Enters</small><p>${l.inText}</p></div>
+            <div class="oa-arch-detail-col"><small>Inside This Layer</small><p>${l.workText}</p></div>
+            <div class="oa-arch-detail-col"><small>Passes Down</small><p>${l.outText}</p></div>
+          </div>
+        `;
+      }
+    }
+
+    function syncButtons() {
+      $$('[data-oa-layer]', oaTopDownRoot).forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.oaLayer === String(activeIdx)));
+      });
+    }
+
+    $$('[data-oa-layer]', oaTopDownRoot).forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeIdx = btn.dataset.oaLayer;
+        syncButtons();
+        renderTopDown();
+      });
+    });
+
+    renderTopDown();
   }
 })();

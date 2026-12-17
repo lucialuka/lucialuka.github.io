@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f6f0ff">
   <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
-  <meta name="description" content="Why OpenAssembler splits standalone kernels from whole-repo PyTorch FX capture, how register allocation and CUDA-graph replay cut enqueue overhead from 429 µs to 52 µs, and where single-kernel limits remain.">
+  <meta name="description" content="How removing per-shape rejects, fixing a 192-to-128 register spill, moving index checks onto the GPU, and using per-phase CUDA graphs cut enqueue overhead from 429 µs to 52 µs.">
   <link rel="canonical" href="https://lucaf.me/blog/technical/openassembler-architecture.html">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <script src="/app.js?v=20261210b" defer></script>
-  <script src="/visualizations.js?v=20261211a" defer></script>
-  <title>Inside OpenAssembler: How Dual Frontends and CUDA Graphs Beat TorchInductor — Lucas Fang</title>
+  <script src="/visualizations.js?v=20261217a" defer></script>
+  <title>Inside OpenAssembler: Removing Host and Memory Bottlenecks for Whole-Model Parity — Lucas Fang</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -67,43 +67,43 @@
         <span class="crumb-sep">/</span>
         <a href="/blog/technical/">Technical Blog</a>
         <span class="crumb-sep">/</span>
-        <span class="crumb-current">Inside OpenAssembler</span>
+        <span class="crumb-current">Runtime &amp; Whole-Model Parity</span>
       </nav>
     </div>
 
     <article class="prose">
       <div class="container-narrow">
         <header class="prose-header reveal">
-          <div class="eyebrow">Technical Blog · 01 · OpenAssembler Compiler</div>
-          <h1>Inside OpenAssembler: How Dual Frontends and CUDA Graphs Beat TorchInductor</h1>
-          <p class="lede">Why OpenAssembler splits standalone kernels from whole-repo PyTorch FX capture, how register allocation and CUDA-graph replay cut enqueue overhead from 429 µs to 52 µs, and where single-kernel limits remain.</p>
-          <div class="article-meta" style="margin-top:14px;"><span class="pill">Target: A100 / SM80</span><span class="pill">Tests: 5</span><span class="pill">461 passing</span><span>Architecture &amp; Runtime · Dec 2026</span></div>
+          <div class="eyebrow">Technical Blog · 02 · Runtime &amp; Whole-Model Parity</div>
+          <h1>Inside OpenAssembler: Removing Host and Memory Bottlenecks for Whole-Model Parity</h1>
+          <p class="lede">How removing per-shape rejects, fixing a 192-to-128 register spill, moving index checks onto the GPU, and using per-phase CUDA graphs cut enqueue overhead from 429 µs to 52 µs.</p>
+          <div class="article-meta" style="margin-top:14px;"><span class="pill">Target: A100 / SM80</span><span class="pill">Snapshot: Dec 2 Corpus + Dec 7–17 Updates</span><span>Runtime Optimization · Dec 2026</span></div>
         </header>
 
         <div class="prose-body">
-<p>In standard GPU toolchains, everything below PTX disappears into a closed binary compiler. OpenAssembler replaces that opaque layer for NVIDIA Ampere (SM80)—and shows why whole-model speed is often won on the host and in memory checks before a single tensor core instruction runs.</p>
-<h2>1. Why Build Two Front Halves Into One Backend</h2>
-<p>When people hear &quot;GPU compiler,&quot; they usually picture either a kernel DSL or a framework graph compiler. In practice, real ML repositories need both: a PyTorch training loop defines high-level module graphs, yet custom layers (or performance-critical reductions) drop down to CUDA C++ extensions or handwritten kernels.</p>
-<p>OpenAssembler splits compilation into two independent front halves—a <strong>standalone kernel route</strong> and a <strong>PyTorch model bridge</strong>—that converge on one SM80 machine backend and CUDA driver runtime:</p>
+<p>For the current five-layer architecture, read <a href="/blog/technical/openassembler-top-to-bottom.html" style="color:var(--accent);text-decoration:underline">OpenAssembler Top to Bottom</a>, or visit the documentation site at <a href="https://openassembler.lucaf.me" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">openassembler.lucaf.me</a> and the paper at <a href="https://arxiv.org/abs/2612.18701" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">arXiv:2612.18701</a>.</p>
+<p>This article focuses on a specific engineering problem in OpenAssembler&#x27;s runtime: why whole-model training and inference performance often depends as much on host launch latency and device error checking as on raw matrix throughput.</p>
+<h2>1. Two Frontends Sharing One Backend</h2>
+<p>Machine learning repositories usually mix high-level framework modules with small custom kernels. OpenAssembler handles both inputs through two converging frontends backed by one SM80 machine emitter and direct CUDA driver runtime:</p>
 <div data-viz="dual-frontend"></div>
-<p>On the <strong>standalone side</strong>, typed Python <code>@kernel</code> functions are AST-parsed (without executing arbitrary import side effects) and lowered to PTX, while CUDA C/C++ sources pass through <code>nvcc --ptx</code>. A key usability update in v0.4 automatically strips PyTorch C++ extension boilerplate (<code>torch/extension.h</code>, <code>PYBIND11_MODULE</code>, triple-chevron launches) from <code>.cu</code> files so custom device code compiles seamlessly and can even be registered via <code>[[model.custom_ops]]</code> inside model graphs with custom or derived backward passes.</p>
-<p>On the <strong>model side</strong>, <code>modelfront/</code> captures a CPU <code>nn.Module</code> using <code>torch.fx</code>, differentiates forward graphs itself, plans tensor storage, and compiles one OpenAssembler kernel per operation into a self-contained bundle. At execution time, PyTorch supplies only raw GPU tensor allocations and the CUDA stream; every executed instruction is OpenAssembler&#x27;s.</p>
-<h2>2. How OA Went from 0.07–0.86× to 1.3–5.0× of TorchInductor</h2>
-<p>Looking purely at single-kernel throughput might suggest a compiler without cuBLAS/ptxas parity would always lose end-to-end. Yet on December 2, across five whole-stack A100-40GB ML repositories (10 train/inference configurations total), OpenAssembler went from <strong>0.07–0.86×</strong> of TorchInductor to beating Inductor in <strong>19 of 20 passing measurements (1.32–4.99×)</strong>.</p>
-<p>How did that jump happen? Almost none of it came from magic instruction tweaks. Four structural bottlenecks were quietly dominating runtime:</p>
+<p>On the standalone path, typed Python <code>@kernel</code> functions parse through static AST inspection without executing arbitrary module imports, raw PTX goes through an internal linker, and CUDA <code>.cu</code> sources compile via <code>nvcc --ptx</code>. Host PyTorch extension code (<code>torch/extension.h</code>, <code>PYBIND11_MODULE</code>, triple-chevron launches) is stripped behind <code>#if 0</code> guards using 14 stub headers so device code compiles cleanly and can register into model graphs via <code>@custom_op</code> or <code>[[model.custom_ops]]</code>.</p>
+<p>On the model path, <code>modelfront/</code> captures CPU <code>nn.Module</code> graphs using <code>OAFxTracer</code>, derives symbolic backward steps, plans tensor storage with SSA buffer reuse, and compiles native OpenAssembler cubins. At runtime, PyTorch provides tensor memory allocations and the CUDA stream while OpenAssembler executes the machine code.</p>
+<h2>2. Four Structural Fixes Behind Whole-Model Parity</h2>
+<p>If you judge a compiler only by isolated GEMM throughput, losing to cuBLAS would seem to guarantee slow end-to-end training. Yet in the December 2 benchmark run across five whole-stack A100-40GB repositories (10 train and inference configs), OpenAssembler moved from <strong>0.07–0.86×</strong> of TorchInductor to faster runtimes in <strong>19 of 20 passing measurements (1.32–4.99×)</strong>. Subsequent December 7 and December 17 work expanded test coverage to 5,848 local tests and kept parity on <strong>23 of 24 small and standard measurements</strong>.</p>
+<p>Four targeted compiler and runtime changes accounted for almost all of that gain:</p>
 <ol>
-<li><strong>Replacing brittle shape-specific admission with general kernels:</strong> A register-tiled FP32 GEMM, implicit-GEMM convolution, deterministic reductions, and wide-row softmax/LayerNorm removed per-shape kernel admission rejects (including lifting the 65,535-row ceiling and 1,024-column rowwise limit).</li>
-<li><strong>Fixing a register allocator bug:</strong> Large matrix kernels had been spilling up to 192 registers; fixing the allocator dropped usage to 128 registers, unlocking higher occupancy cleanly.</li>
-<li><strong>Moving index validation onto the GPU:</strong> Checking embedding indices and cross-entropy labels on the host forced a synchronizing CPU–GPU stall on every step. Invalid indices now taint output rows with <code>NaN</code> directly on the device and surface cleanly at the next runtime boundary.</li>
-<li><strong>Per-phase CUDA graphs + guarded forward fast path:</strong> Repeated launch sequences replay as CUDA graphs, matching direct launches bit-for-bit over 6 graphed steps.</li>
+<li><strong>Generalizing kernel shape support:</strong> Replacing shape-specific admission with register-tiled FP32 GEMM, implicit-GEMM convolution, deterministic reductions, and wide-row normalization removed fallback stalls (including lifting earlier 65,535-row and 1,024-column limits).</li>
+<li><strong>Fixing a register allocator spill:</strong> Large matrix kernels had been spilling up to 192 registers. Tightening register reuse brought usage down to 128 registers and raised active warp occupancy.</li>
+<li><strong>Moving index checks to the GPU:</strong> Checking embedding indices and cross-entropy targets on the host forced a CPU synchronization stall on every step. <code>_STATUS_OPS</code> validation now checks bounds on the device, marks invalid rows with <code>NaN</code>, and reports status cleanly without stalling normal batches.</li>
+<li><strong>Per-phase CUDA graphs and guarded fast forward:</strong> Replaying fixed launch sequences through CUDA graphs (<code>cuGraphExecKernelNodeSetParams</code>) and a slim <code>_fast_forward</code> dispatch path dropped <code>causal_decoder-small</code> host enqueue time from <code>429 µs</code> down to <code>52 µs</code>, matching direct kernel launches bit-for-bit.</li>
 </ol>
 <div data-viz="enqueue-stages"></div>
-<h2>3. Interactive A100 Whole-Model Results</h2>
-<p>Use the toggles below to compare the early December 2 baseline against the v0.4 final run across both training and inference steps (measured in µs/step on the same A100-40GB worker as Eager PyTorch and TorchInductor):</p>
+<h2>3. December 2 A100 Corpus Comparison</h2>
+<p>The interactive chart below shows the December 2 baseline alongside the tuned December 2 corpus run in microseconds per step on an A100-40GB worker (<code>exp/triton_parity/RESULTS.md</code>), compared against eager PyTorch and TorchInductor:</p>
 <div data-viz="oa-bench"></div>
-<h2>4. Where OpenAssembler Still Loses—and Why</h2>
-<blockquote><p><strong>Honest Bottleneck Accounting:</strong> Look at <code>causal_decoder · standard</code> inference: OpenAssembler runs at <code>357 µs</code> vs. Inductor&#x27;s <code>339 µs</code> (<code>0.95×</code>). Profiling isolates the exact reason: the decoder&#x27;s large FP32 LM-head GEMM executes at roughly half of cuBLAS SGEMM throughput.</p></blockquote>
-<p>Unlike end-to-end launch-bound graphs where CUDA graphs and zero-sync checks erase framework overhead, compute-bound single-GEMM shapes expose pure instruction-scheduling efficiency. That brings us directly to how OpenAssembler actually cracked SM80 binary encoding and why same-source <code>ptxas</code> still maintains a lead on standalone tensor GEMMs: read <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline">Black-Box SM80 SASS</a>.</p>
+<h2>4. Where Throughput Still Trails</h2>
+<blockquote><p><strong>Bottleneck Check:</strong> On <code>causal_decoder · standard</code> inference in the Dec 2 run, OpenAssembler finished in <code>357 µs</code> compared to TorchInductor&#x27;s <code>339 µs</code> (<code>0.95×</code>). Profiling traced the gap directly to the large FP32 LM-head GEMM, which executed at roughly half of cuBLAS SGEMM speed. Similarly, on the broader December benchmark branch, large dense inference shapes stood at <code>2/10</code> parity against TorchInductor (<code>9/10</code> on small and standard inference).</p></blockquote>
+<p>When host launch overhead disappears, compute-heavy single matrix multiplies expose raw instruction scheduling efficiency. To see how OpenAssembler mapped 128-bit SM80 words from bit-flip probes and diagnosed hardware barrier hazards, read <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline">Black-Box SM80 SASS</a>.</p>
         </div>
       </div>
     </article>

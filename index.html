@@ -158,32 +158,33 @@
           <article class="surface-card is-interactive overview-card is-major reveal">
             <div>
               <div class="card-kicker">
-                <span class="pill pill-accent">Primary Focus · v0.4.0</span>
-                <span class="tabular">Apache 2.0 · Open Source</span>
+                <span class="pill pill-accent">Primary Project · Open Source</span>
+                <span class="tabular">Apache 2.0 · NVIDIA SM80</span>
               </div>
               <h3 style="margin-top:16px;font-size:28px;">OpenAssembler</h3>
               <p style="margin-top:10px;font-size:15.5px;">
-                Native NVIDIA SM80/A100 compiler taking Python PyTorch repositories, typed <code>@kernel</code> functions, CUDA C++ (<code>.cu</code>), and PTX straight to verified SASS and executable cubins — without Triton, Inductor, or cuBLAS fallback.
+                Native NVIDIA SM80/A100 compiler taking zero-TOML PyTorch repos, typed <code>@kernel</code> Python, CUDA C++, and PTX straight to verified SASS and CUDA 12/13 cubins, without Triton, Inductor, or cuBLAS fallback. Full documentation and benchmarks live on <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a>.
               </p>
             </div>
             <div>
               <div class="stat-strip">
                 <div class="stat-cell">
-                  <strong class="tabular">1.3–5.0×</strong>
-                  <span>vs. Inductor (19/20 A100 cases)</span>
+                  <strong class="tabular">23 / 24</strong>
+                  <span>vs. Inductor (small/std Dec 7)</span>
                 </div>
                 <div class="stat-cell">
-                  <strong class="tabular">52 µs</strong>
-                  <span>CUDA-graph forward enqueue</span>
+                  <strong class="tabular">5,848</strong>
+                  <span>Local tests passing</span>
                 </div>
                 <div class="stat-cell">
-                  <strong class="tabular">5,677</strong>
-                  <span>Passing tests</span>
+                  <strong class="tabular">627</strong>
+                  <span>SM80 templates · ABI v8</span>
                 </div>
               </div>
               <div class="card-links" style="margin-top:20px;">
-                <a class="btn btn-primary" href="/projects/#openassembler">Deep Dive &amp; Benchmarks <svg class="icon"><use href="#i-arrow"/></svg></a>
-                <a class="btn btn-secondary" href="/blog/technical/openassembler-architecture.html">Technical Write-up</a>
+                <a class="btn btn-primary" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer">Website &amp; Docs <svg class="icon"><use href="#i-up-right"/></svg></a>
+                <a class="btn btn-secondary" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">Paper (arXiv) <svg class="icon"><use href="#i-up-right"/></svg></a>
+                <a class="btn btn-secondary" href="/blog/technical/openassembler-top-to-bottom.html">Architecture Post</a>
               </div>
             </div>
           </article>
@@ -269,6 +270,13 @@
             <div class="pub-list reveal">
               <div class="eyebrow" style="margin-bottom:4px;">Selected Publications &amp; Preprints</div>
               <article class="surface-card pub-item">
+                <h4>OpenAssembler: Customized Machine Learning Compilation and Whole-Model Execution</h4>
+                <div class="pub-meta">
+                  <span>arXiv:2612.18701 · ML Systems &amp; Compilers</span>
+                  <a class="btn-ghost" style="padding:2px 8px;border-radius:8px;font-size:12.5px" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
+                </div>
+              </article>
+              <article class="surface-card pub-item">
                 <h4>Turning Experience into Better Decisions: Test-Time Evolution for LLM Agents</h4>
                 <div class="pub-meta">
                   <span>NeurIPS 2026 Workshop (PALM) · Trident Framework</span>
@@ -338,9 +346,9 @@
             <div>
               <span class="pill pill-accent">Blog / Technical</span>
               <h3 style="margin-top:12px;">Technical Blog</h3>
-              <p style="margin-top:8px;">Visual breakdowns of OpenAssembler's dual frontends, SM80 128-bit instruction reverse engineering, and P2P gossip convergence.</p>
+              <p style="margin-top:8px;">Visual walkthroughs of OpenAssembler's top-to-bottom architecture, SM80 128-bit instruction reverse engineering, and P2P gossip convergence.</p>
             </div>
-            <span class="btn-ghost" style="padding-left:0">Explore 3 articles →</span>
+            <span class="btn-ghost" style="padding-left:0">Explore 4 articles →</span>
           </a>
           <a class="surface-card is-interactive portal-card" href="/blog/insights/">
             <div>

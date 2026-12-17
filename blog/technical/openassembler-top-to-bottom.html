@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f6f0ff">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="description" content="A clear, top-to-bottom walkthrough of OpenAssembler&#x27;s architecture, from zero-TOML repo discovery and converging frontends down to SM80 scheduling, CUDA 13 cubin splicing, and A100 runtime execution.">
+  <link rel="canonical" href="https://lucaf.me/blog/technical/openassembler-top-to-bottom.html">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <script src="/app.js?v=20261210b" defer></script>
+  <script src="/visualizations.js?v=20261217a" defer></script>
+  <title>OpenAssembler Top to Bottom: How a PyTorch Repo Compiles to Native SM80 SASS — Lucas Fang</title>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">LF</span>
+        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/projects/">Projects</a>
+        <div class="nav-branch">
+          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <div class="nav-dropdown" role="menu">
+            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+          </div>
+        </div>
+        <a class="nav-link" href="/connect/">Connect</a>
+      </nav>
+      <div class="header-actions">
+        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="/">Intro</a>
+    <a href="/projects/">Projects</a>
+    <a href="/blog/">Blog</a>
+    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/connect/">Connect</a>
+  </nav>
+  <main id="main">
+    <div class="container tree-bar">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Intro</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/">Blog</a>
+        <span class="crumb-sep">/</span>
+        <a href="/blog/technical/">Technical Blog</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current">OpenAssembler Top to Bottom</span>
+      </nav>
+    </div>
+
+    <article class="prose">
+      <div class="container-narrow">
+        <header class="prose-header reveal">
+          <div class="eyebrow">Technical Blog · 01 · Architecture Walkthrough</div>
+          <h1>OpenAssembler Top to Bottom: How a PyTorch Repo Compiles to Native SM80 SASS</h1>
+          <p class="lede">A clear, top-to-bottom walkthrough of OpenAssembler&#x27;s architecture, from zero-TOML repo discovery and converging frontends down to SM80 scheduling, CUDA 13 cubin splicing, and A100 runtime execution.</p>
+          <div class="article-meta" style="margin-top:14px;"><span class="pill">Website: openassembler.lucaf.me</span><span class="pill">Paper: arXiv:2612.18701</span><span class="pill">Tests: 5,848 local passing</span><span>OpenAssembler · Dec 2026</span></div>
+        </header>
+
+        <div class="prose-body">
+<p>Most GPU compilers live deep inside vendor toolchains where you pass in framework code at the top and trust a closed binary box to spit out GPU machine code at the bottom. <a href="https://openassembler.lucaf.me" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">OpenAssembler</a> replaces that box for NVIDIA Ampere (<code>sm_80</code> / A100) so the entire path from a Python repository to executable cubins stays inspectable and under project ownership, with no Triton, TorchInductor, <code>ptxas</code>, or cuBLAS fallback at runtime.</p>
+<p>This post walks through the updated architecture from top to bottom. It follows the actual path data takes when you point the CLI at a model repository or kernel file. For full CLI reference docs and updated benchmarks, visit <a href="https://openassembler.lucaf.me" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">openassembler.lucaf.me</a> or read the paper at <a href="https://arxiv.org/abs/2612.18701" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">arXiv:2612.18701</a>.</p>
+<div data-viz="oa-top-down-arch"></div>
+<h2>1. Entry Point and Safe Repository Discovery</h2>
+<p>Compilation starts at <code>project.py</code> and <code>repository.py</code>. When you point OpenAssembler at an ordinary PyTorch repository, you do not have to hand-write a build manifest first. The zero-TOML discovery pass walks tracked source files using Python&#x27;s standard-library AST parser. Because it reads syntax trees instead of importing modules, untrusted repository setup scripts never execute during scanning.</p>
+<p>Sometimes static AST rules find multiple candidate model classes or cannot isolate a unique input shape contract. For those ambiguous cases, OpenAssembler provides an opt-in <code>--discovery-assistant</code> flag (<code>local</code>, <code>nemotron</code>, <code>ollama</code>, or <code>hybrid</code>) inside <code>modelfront/discovery*.py</code>. Before proposing anything, a static RAM guard blocks oversized definitions above <code>150M</code> parameters. The assistant then runs a bounded three-gate counterexample-guided loop (at most three rounds) using only pure-stdlib AST context. On a 21-repository test corpus, the calibrated offline <code>local</code> policy recovers <code>17/17</code> valid contracts and rejects <code>4/4</code> invalid cases, while remaining isolated from backend SM80 code generation. Across local runs, SSH hosts, and Modal GPU workers, the CLI prints structured live stage progress so each phase from discovery to execution is visible.</p>
+<h2>2. Two Frontends Meet at One Intermediate Representation</h2>
+<p>Real ML codebases rarely fit cleanly into one abstraction. A team might write almost everything in standard <code>torch.nn.Module</code> layers while dropping into raw CUDA C++ for one custom normalization step. OpenAssembler supports both habits with two converging frontends:</p>
+<ol>
+<li><strong>The PyTorch model route (<code>modelfront/graph.py</code>):</strong> A CPU graph tracer (<code>OAFxTracer</code>) records forward operations, performs symbolic automatic differentiation for training, and lowers operations into SSA form with in-place buffer reuse (<code>allow_inplace</code>). Developers can wire custom kernels into a model graph via <code>@custom_op</code> or <code>[[model.custom_ops]]</code> and either supply a matching backward pass or let OpenAssembler derive gradients where supported.</li>
+<li><strong>The standalone kernel route (<code>pyfront/</code>, <code>cppfront.py</code>, <code>ptx/</code>):</strong> Typed <code>@kernel</code> and <code>@device</code> Python functions compile from AST directly, raw PTX flows through an internal linker and inliner, and CUDA C++ <code>.cu</code> files pass through cleanly even when they were originally written as PyTorch extensions. <code>cppfront.py</code> ships 14 PyTorch extension stub headers and strips C++ host glue using <code>#if 0</code> guards so only device kernels continue down the pipeline.</li>
+</ol>
+<p>Both routes lower into one shared intermediate representation, and any unsupported operator stops compilation with an explicit error instead of falling back silently.</p>
+<h2>3. Middle Passes, Register Allocation, and SM80 Scheduling</h2>
+<p>Once kernels live in a common IR, <code>opt/</code> and <code>backend/</code> prepare them for physical Ampere silicon. Rather than letting a downstream assembler hide scheduling decisions, OpenAssembler owns these lowering passes directly:</p>
+<ul>
+<li><strong>Arithmetic and control flow:</strong> Loops can unroll up to 4x, dead code and redundant moves are eliminated, and constant 32-bit integer division lowers through Z3-proved identities across 66 cases.</li>
+<li><strong>Register allocation:</strong> A liveness-driven allocator (<code>ra.py</code>) assigns physical registers across <code>R0..R249</code>, spilling overflow into a bounded 256-slot local stack frame only when pressure demands it.</li>
+<li><strong>Latency and barrier scheduling:</strong> The instruction scheduler (<code>sched.py</code>) tracks six SM80 hardware scoreboards to insert wait masks and yield bits accurately. After a hardware bug surfaced on real A100 runs where shared-memory writes raced ahead of warp barriers, the scheduler also wraps divergent loops exiting toward a barrier in <code>BSSY</code>/<code>BSYNC</code> reconvergence pairs.</li>
+<li><strong>Tensor core pipeline (<code>backend/tensor.py</code>):</strong> Matrix workloads emit warp-level <code>HMMA.16816</code>, asynchronous shared-memory copies (<code>LDGSTS</code>), matrix loads (<code>LDSM</code>), 15-cycle epoch drains, and register <code>.reuse</code> hints.</li>
+</ul>
+<h2>4. 128-Bit Machine Encoding, Cubin Splicing, and Verification</h2>
+<p>At the bottom of the compiler, <code>isa/</code> packs every scheduled operation into a 128-bit Ampere instruction word. Instead of guessing undocumented encodings or trusting disassembly text blindly, <code>Encoder(&quot;sm_80&quot;)</code> holds <strong>627 scalar templates across 86 base mnemonics</strong> learned from <code>13,800</code> observed instruction records and <code>136</code> bit-flip fuzzing seeds, plus <strong>54</strong> tensor templates. Every word checks bit positions explicitly: opcode (<code>0..8</code>), form (<code>9..11</code>), predicate (<code>12..15</code>), stall cycles (<code>105..108</code>), active-low yield (<code>109</code>), barrier waits (<code>110..121</code>), and reuse bits (<code>122..125</code>).</p>
+<p>To hand machine code to NVIDIA&#x27;s driver without invoking <code>ptxas</code> for kernel bodies, <code>container/</code> splices OpenAssembler&#x27;s encoded <code>.text.&lt;kernel&gt;</code> bytes directly into a donor ELF64 cubin shell, supporting both <strong>CUDA <code>&lt;=12.x</code> ABI v7</strong> and <strong>CUDA <code>13.0+</code> ABI v8</strong> (read via <code>(e_flags &gt;&gt; 8) &amp; 0xFF</code>). Provenance checks in <code>native_ownership.py</code> record SHA-256 hashes inside <code>manifest.json</code> so every loaded cubin can be traced back to OpenAssembler output.</p>
+<p>Before touching a real GPU, kernels can run on <code>emu/</code>, a software CTA SASS emulator paired with a PTX reference interpreter. Registers initialize to poisoned values (<code>0xdeadbeef</code>), buffers carry <code>0xa5</code> canaries, and tensor math uses exact IEEE-754 <code>Fraction</code> arithmetic alongside 24-bit truncation (<code>RZ</code>) behavior across 1,024 lanes.</p>
+<h2>5. Direct Driver Runtime and Recent A100 Capabilities</h2>
+<p>At execution time, <code>modelfront/runtime.py</code> loads owned cubins directly through <code>ctypes</code> against <code>libcuda.so.1</code> with a <code>4,096</code>-entry kernel argument cache. Launch overhead stays low by capturing per-phase CUDA graphs (<code>cuGraphExecKernelNodeSetParams</code>), using a guarded <code>_fast_forward</code> path, and checking embedding or loss indices directly on the GPU (<code>_STATUS_OPS</code>) rather than pulling error flags back to the CPU on every step. Whole training steps replay via <code>TrainingReplay</code>, while autoregressive generation runs through <code>DecodeSession</code>.</p>
+<p>Recent updates also added tuned kernels for common transformer and vision bottlenecks:</p>
+<ul>
+<li><strong>Fused FP32 decode attention:</strong> A short-query decode path runs attention in <code>31.23 µs</code> and a full KV-cache update plus attention step in <code>54.27 µs</code> at 8,192 keys, compared with <code>126.08 µs</code> for TorchInductor on A100.</li>
+<li><strong>Selected projection and shortlist training:</strong> Runs forward in <code>30.59 µs</code> versus <code>326.14 µs</code> for TorchInductor, and forward plus backward in <code>279.30 µs</code> versus <code>807.04 µs</code>.</li>
+<li><strong>Checked gather, index reductions, and convolutions:</strong> Added fast checked gather (<code>3.20 µs</code> forward, <code>8.70 µs</code> backward), FP32 index reductions verified clean under Memcheck/Racecheck/Synccheck, grouped <code>ConvTranspose1d/2d</code>, compensated <code>tf32x3_f32_accum</code>, and opt-in BF16 matrix operands (which speed up causal decoder runs from <code>2.42 ms</code> to <code>0.76 ms</code> while remaining opt-in due to wider numeric tolerance).</li>
+<li><strong>Specialists and test coverage:</strong> Exact matrix (<code>gemm</code>, <code>44</code> contracts with <code>36</code> tuned) and normalization (<code>rowwise</code>, <code>58</code> contracts tested with <code>5</code> promoted) generators supplement generic codegen. Locally, the suite passes <strong>5,848 tests</strong>, alongside <strong>23/24</strong> wins against TorchInductor on small and standard measurements from the December 7 A100 sweep.</li>
+</ul>
+<p>Honest engineering scope matters as much as wins. OpenAssembler targets <code>sm_80</code> only, and large inference workloads still hit a throughput ceiling when dense FP32 matrix multiplications dominate (parity stands at <code>2/10</code> on large inference vs <code>9/10</code> on small and standard inference on the broader benchmark branch, and isolated GEMM kernels still trail cuBLAS and same-source <code>ptxas</code>).</p>
+<p>If you want to inspect specific flags, read benchmark tables, or follow ongoing passes, check <a href="https://openassembler.lucaf.me" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">openassembler.lucaf.me</a> and <a href="https://arxiv.org/abs/2612.18701" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">arXiv:2612.18701</a>. For a closer look at how the SM80 instruction table was built from bit-flip probes, read <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline">Black-Box SM80 SASS</a>.</p>
+        </div>
+      </div>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <h4>Lucas Fang</h4>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Site Tree</h4>
+          <ul>
+            <li><a href="/">Intro</a></li>
+            <li><a href="/projects/">Projects</a></li>
+            <li><a href="/connect/">Connect</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Blog Branches</h4>
+          <ul>
+            <li><a href="/blog/">All Writing</a></li>
+            <li><a href="/blog/technical/">Technical Blog</a></li>
+            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul>
+            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
+        <span>Press ⌘K anywhere for quick tree jump</span>
+      </div>
+    </div>
+  </footer>
+  <div id="liquid-root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

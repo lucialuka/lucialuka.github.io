@@ -246,7 +246,7 @@ def render_markdown(md: str) -> str:
 
 
 def page_head(title: str, description: str, canonical: str, with_viz: bool = False) -> str:
-    viz_tag = '\n  <script src="/visualizations.js?v=20261211a" defer></script>' if with_viz else ""
+    viz_tag = '\n  <script src="/visualizations.js?v=20261217a" defer></script>' if with_viz else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -282,7 +282,7 @@ def build_posts() -> list[dict[str, object]]:
             badge = meta.get("badge", branch_title)
             meta_line = meta.get("meta", "")
             nav_label = meta.get("nav_label", title)
-            pills = [p.strip() for p in meta.get("pills", "").split(",") if p.strip()]
+            pills = [p.strip() for p in re.split(r",\s+", meta.get("pills", "")) if p.strip()]
             body_html = render_markdown(body_md)
             has_viz = "data-viz=" in body_html
 
@@ -359,7 +359,7 @@ def build_posts() -> list[dict[str, object]]:
         "technical": {
             "title": "Technical Blog",
             "eyebrow": "Blog / Technical",
-            "lede": "Reorganized architectural notes, reverse-engineering war stories, and formal analysis — paired with interactive visualizations so every claim can be inspected directly.",
+            "lede": "Top-to-bottom OpenAssembler walkthroughs, SM80 reverse-engineering notes, and formal distributed-learning analysis with interactive diagrams.",
             "switch_label": "Switch to Insights & Opinions →",
             "switch_url": "/blog/insights/",
             "pill_cls": "pill pill-accent",
@@ -379,7 +379,10 @@ def build_posts() -> list[dict[str, object]]:
     }
 
     for folder, cfg in branch_meta.items():
-        posts = [p for p in all_posts if p["folder"] == folder]
+        posts = sorted(
+            [p for p in all_posts if p["folder"] == folder],
+            key=lambda item: (str(item["badge"]), str(item["url"])),
+        )
         rows_html = "\n\n".join(
             f"""          <a class="surface-card is-interactive article-row reveal" href="{p['url']}">
             <div>
@@ -482,7 +485,7 @@ def build_posts() -> list[dict[str, object]]:
               <span class="pill pill-accent">Branch 01 · Engineering &amp; Theory</span>
               <h2 style="margin-top:14px;font-size:30px;">Technical Blog</h2>
               <p style="margin-top:10px;">
-                Visual walkthroughs of OpenAssembler's dual compiler frontends, reverse-engineering 128-bit SM80 SASS instruction words and barrier hazards, and asynchronous P2P knowledge distillation.
+                Visual walkthroughs of OpenAssembler's top-to-bottom architecture, SM80 128-bit instruction encoding, and asynchronous P2P knowledge distillation.
               </p>
             </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid var(--border);">
@@ -527,7 +530,6 @@ def build_posts() -> list[dict[str, object]]:
         f"{SITE_URL}/",
         f"{SITE_URL}/projects/",
         f"{SITE_URL}/projects/openassembler.html",
-        f"{SITE_URL}/projects/openassembler-explorer.html",
         f"{SITE_URL}/blog/",
         f"{SITE_URL}/blog/technical/",
         f"{SITE_URL}/blog/insights/",

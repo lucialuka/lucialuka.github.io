@@ -82,11 +82,11 @@
               <span class="pill pill-accent">Branch 01 · Engineering &amp; Theory</span>
               <h2 style="margin-top:14px;font-size:30px;">Technical Blog</h2>
               <p style="margin-top:10px;">
-                Visual walkthroughs of OpenAssembler's dual compiler frontends, reverse-engineering 128-bit SM80 SASS instruction words and barrier hazards, and asynchronous P2P knowledge distillation.
+                Visual walkthroughs of OpenAssembler's top-to-bottom architecture, SM80 128-bit instruction encoding, and asynchronous P2P knowledge distillation.
               </p>
             </div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid var(--border);">
-              <span style="font-size:13.5px;color:var(--ink-muted);">3 interactive deep dives</span>
+              <span style="font-size:13.5px;color:var(--ink-muted);">4 interactive deep dives</span>
               <span class="btn-ghost" style="padding:0;white-space:nowrap;">Enter Technical Blog <svg class="icon"><use href="#i-arrow"/></svg></span>
             </div>
           </a>
@@ -113,16 +113,25 @@
               <div>
                 <div class="article-meta"><span class="pill pill-accent">Technical</span><span>UCSC Research · arXiv:2609.01952</span></div>
                 <h3>Function-Space Consensus: Convergence of Asynchronous P2P Gossip Distillation</h3>
-                <p>Why weight averaging breaks across heterogeneous peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data engineering shrinks disagreement 40–61×.</p>
+                <p>Why parameter averaging fails across mismatched peer architectures, how Hilbert-space logit consensus converges at O(1/ηT), and how IID data filtering cuts disagreement 40–61×.</p>
               </div>
               <span class="btn btn-secondary">Read</span>
             </a>
 
             <a class="surface-card is-interactive article-row" href="/blog/technical/openassembler-architecture.html">
               <div>
-                <div class="article-meta"><span class="pill pill-accent">Technical</span><span>Architecture &amp; Runtime · Dec 2026</span></div>
-                <h3>Inside OpenAssembler: How Dual Frontends and CUDA Graphs Beat TorchInductor</h3>
-                <p>Why OpenAssembler splits standalone kernels from whole-repo PyTorch FX capture, how register allocation and CUDA-graph replay cut enqueue overhead from 429 µs to 52 µs, and where single-kernel limits remain.</p>
+                <div class="article-meta"><span class="pill pill-accent">Technical</span><span>Runtime Optimization · Dec 2026</span></div>
+                <h3>Inside OpenAssembler: Removing Host and Memory Bottlenecks for Whole-Model Parity</h3>
+                <p>How removing per-shape rejects, fixing a 192-to-128 register spill, moving index checks onto the GPU, and using per-phase CUDA graphs cut enqueue overhead from 429 µs to 52 µs.</p>
+              </div>
+              <span class="btn btn-secondary">Read</span>
+            </a>
+
+            <a class="surface-card is-interactive article-row" href="/blog/technical/openassembler-top-to-bottom.html">
+              <div>
+                <div class="article-meta"><span class="pill pill-accent">Technical</span><span>OpenAssembler · Dec 2026</span></div>
+                <h3>OpenAssembler Top to Bottom: How a PyTorch Repo Compiles to Native SM80 SASS</h3>
+                <p>A clear, top-to-bottom walkthrough of OpenAssembler&#x27;s architecture, from zero-TOML repo discovery and converging frontends down to SM80 scheduling, CUDA 13 cubin splicing, and A100 runtime execution.</p>
               </div>
               <span class="btn btn-secondary">Read</span>
             </a>
@@ -131,7 +140,7 @@
               <div>
                 <div class="article-meta"><span class="pill pill-accent">Technical</span><span>SM80 ISA &amp; Hardware Verification · Dec 2026</span></div>
                 <h3>Black-Box SM80: Cracking 128-Bit SASS Words, Scoreboards, and Hardware-Only Bugs</h3>
-                <p>Mapping 88 opcode families via bit-flip fuzzing, why disassembly omits bits, debugging a divergent-loop BAR.SYNC corruption on real A100s, and what negative controls taught us about single GEMMs.</p>
+                <p>Mapping 627 instruction templates across 86 base mnemonics via bit-flip fuzzing, why disassembly text drops bits, debugging a divergent-loop BAR.SYNC race on A100s, and keeping a negative-control log.</p>
               </div>
               <span class="btn btn-secondary">Read</span>
             </a>
