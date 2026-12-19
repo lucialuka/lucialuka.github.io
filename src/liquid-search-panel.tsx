@@ -24,6 +24,7 @@ const searchItems: GlassSearchItem[] = [
   { value: '/blog/insights/AGI-chaos.html', label: 'AI and labor displacement', description: 'Scenario analysis of economic change', keywords: ['AGI', 'economics'] },
   { value: '/blog/insights/engineering-in-ai-era.html', label: 'Engineering in the AI Era', description: 'Verification, abstraction, and engineering judgment' },
   { value: '/blog/insights/work-engineer-ai.html', label: 'Work, Engineers, and AI', description: 'Human control in AI-assisted systems' },
+  { value: '/blog/insights/eng-in-ai-all.html', label: 'Will Engineering Disappear in Post-AI Era', description: 'AI as a tool, black-box risks, and engineer responsibility', keywords: ['post-ai', 'black box', 'alignment'] },
   { value: '/connect/', label: 'Connect', description: 'Email, LinkedIn, GitHub, and academic profiles' },
 ];
 
