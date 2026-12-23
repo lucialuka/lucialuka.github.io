@@ -1,25 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
-  <meta name="description" content="Projects by Lucas Fang: OpenAssembler native NVIDIA SM80 SASS/cubin compiler and Grand Tool (UI-Automation) MCP design workflow.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3ead8":"#000000"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <meta name="description" content="Projects by Lucas Fang: OpenAssembler, a native NVIDIA SM80 compiler, and Grand Tool, an MCP design workflow.">
   <link rel="canonical" href="https://lucaf.me/projects/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <script src="/app.js?v=20261210b" defer></script>
-  <script src="/visualizations.js?v=20261211a" defer></script>
+  <script src="/app.js?v=20261223a" defer></script>
   <title>Projects — Lucas Fang</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
@@ -27,22 +22,19 @@
   </svg>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">LF</span>
-        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
-      </a>
+    <div class="header-inner">
+      <a class="brand" href="/">Lucas Fang</a>
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/">About</a>
         <a class="nav-link is-active" href="/projects/">Projects</a>
         <div class="nav-branch">
-          <a class="nav-link" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <a class="nav-link" href="/blog/">Writing <svg class="icon" style="width:12px;height:12px"><use href="#i-chevron"/></svg></a>
           <div class="nav-dropdown" role="menu">
-            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+            <a href="/blog/technical/"><strong>Technical</strong><span>OpenAssembler, SM80, and distributed learning</span></a>
+            <a href="/blog/insights/"><strong>Insights</strong><span>Essays on engineering and AI</span></a>
           </div>
         </div>
-        <a class="nav-link" href="/connect/">Connect</a>
+        <a class="nav-link" href="/connect/">Contact</a>
       </nav>
       <div class="header-actions">
         <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
@@ -53,88 +45,62 @@
   </header>
 
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Intro</a>
+    <a href="/">About</a>
     <a href="/projects/">Projects</a>
-    <a href="/blog/">Blog</a>
-    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
-    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
-    <a href="/connect/">Connect</a>
+    <a href="/blog/">Writing</a>
+    <a class="is-sub" href="/blog/technical/">Technical</a>
+    <a class="is-sub" href="/blog/insights/">Insights</a>
+    <a href="/connect/">Contact</a>
   </nav>
 
   <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">Projects</span>
-      </nav>
-    </div>
-
-    <section class="section-tight">
+    <div class="container crumb"><a href="/">About</a><span>/</span><span>Projects</span></div>
+    <section class="page-hero">
       <div class="container">
-        <div class="reveal">
-          <div class="eyebrow">Projects</div>
-          <h1 style="margin-top:10px;">Systems built from first principles.</h1>
-          <p class="lede" style="margin-top:14px;">
-            OpenAssembler is the core systems effort: an independent compiler stack targeting NVIDIA Ampere machine code. Grand Tool is a companion local workflow for structured AI interface prototyping.
-          </p>
-        </div>
+        <p class="kicker">Projects</p>
+        <h1>Systems built from first principles.</h1>
+        <p class="lede">OpenAssembler is the core systems effort: an independent compiler stack targeting NVIDIA Ampere machine code. Grand Tool is a companion local workflow for structured AI interface prototyping.</p>
+      </div>
+    </section>
 
-        <!-- MAJOR PROJECT: OpenAssembler -->
-        <article id="openassembler" class="major-project reveal oa-overview" style="margin-top:32px;">
-          <div class="oa-overview-header">
-            <div class="oa-overview-copy">
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-                <span class="pill pill-accent">Primary Project · Open Source</span>
-                <span class="pill tabular">Apache 2.0 · CUDA 12 &amp; 13</span>
-                <span class="pill">NVIDIA SM80 / A100</span>
-              </div>
-              <h2 style="font-size:clamp(30px,4vw,44px);">OpenAssembler</h2>
-              <p>
-                An independent compiler that turns zero-TOML PyTorch repositories (with an opt-in 3-gate discovery harness), typed <code>@kernel</code> Python, CUDA C++, and PTX into native NVIDIA SM80 SASS and runnable cubins. Full documentation, benchmarks, and the paper live at <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a> and <a href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">arXiv:2612.18701</a>.
-              </p>
+    <section class="section">
+      <div class="container">
+        <article class="group" id="openassembler">
+          <div class="group-row">
+            <p class="meta">Primary project · Apache 2.0 · CUDA 12 and 13 · NVIDIA SM80 / A100</p>
+            <h3>OpenAssembler</h3>
+            <p>An independent compiler that turns zero-TOML PyTorch repositories, with an opt-in 3-gate discovery harness, typed <code>@kernel</code> Python, CUDA C++, and PTX into native NVIDIA SM80 SASS and runnable cubins.</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer"><span class="resource-logo website" aria-hidden="true"></span>Website</a>
+              <a class="resource-link" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+              <a class="resource-link" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer"><span class="resource-logo github" aria-hidden="true"></span>GitHub</a>
             </div>
-            <div class="oa-overview-actions">
-              <a class="btn btn-primary" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer">Website &amp; Docs <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">arXiv Paper <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="/blog/technical/openassembler-top-to-bottom.html">Architecture Blog <svg class="icon"><use href="#i-arrow"/></svg></a>
+            <div class="oa-stats-grid" aria-label="OpenAssembler project metrics">
+              <div class="oa-stat-card"><strong class="oa-stat-value" id="oa-stars">234</strong><span class="oa-stat-label">GitHub stars</span></div>
+              <div class="oa-stat-card"><strong class="oa-stat-value" id="oa-forks">24</strong><span class="oa-stat-label">GitHub forks</span></div>
+              <div class="oa-stat-card"><strong class="oa-stat-value">2k+</strong><span class="oa-stat-label">GitHub clones</span></div>
             </div>
-          </div>
-
-          <div class="oa-stats-grid" data-oa-stats-grid aria-label="OpenAssembler project metrics">
-            <div data-stat="stars" data-value="234" data-label="GitHub stars"></div>
-            <div data-stat="forks" data-value="24" data-label="GitHub forks"></div>
-            <div data-stat="clones" data-value="2k+" data-label="GitHub clones"></div>
+            <p style="margin:18px 0 0;"><a class="btn btn-secondary" href="/projects/openassembler.html">Project summary</a></p>
           </div>
         </article>
 
-        <!-- MINOR PROJECT: Grand Tool / UI-Automation -->
-        <article id="grandtool" class="minor-project reveal">
-          <div class="minor-grid">
-            <div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                <span class="pill">Secondary Project</span>
-                <span class="pill">Python · DeepSeek · Pencil MCP</span>
-              </div>
-              <h3>Grand Tool (UI-Automation)</h3>
-              <p style="margin-top:8px;font-size:15px;">
-                A compact, MCP-first local orchestration pipeline turning prompts and reference files into structured UI blueprints, Pencil designs, a mandatory human review checkpoint, and runnable HTML or React/Tailwind demos.
-              </p>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-                <a class="btn btn-secondary" href="https://github.com/lucialuka/UI-Automation" target="_blank" rel="noopener noreferrer">View on GitHub <svg class="icon"><use href="#i-up-right"/></svg></a>
-              </div>
+        <article class="group" id="grandtool">
+          <div class="group-row">
+            <p class="meta">Secondary project · Python · DeepSeek · Pencil MCP</p>
+            <h3>Grand Tool (UI-Automation)</h3>
+            <p>A compact, MCP-first local orchestration pipeline that turns prompts and reference files into structured UI blueprints, Pencil designs, a mandatory human review checkpoint, and runnable HTML or React/Tailwind demos.</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://github.com/lucialuka/UI-Automation" target="_blank" rel="noopener noreferrer"><span class="resource-logo github" aria-hidden="true"></span>GitHub</a>
             </div>
-
-            <div class="workflow-mini">
-              <div style="font-size:12px;font-weight:600;color:var(--ink-muted);margin-bottom:10px;">INSPECTABLE STATE MACHINE</div>
+            <div style="margin-top:18px;">
+              <p class="meta">Inspectable state machine</p>
               <div class="workflow-pills" id="gt-pills" role="group" aria-label="Grand Tool pipeline phase">
                 <button type="button" data-gt-phase="blueprint" aria-pressed="true">01 Blueprint</button>
                 <button type="button" data-gt-phase="design" aria-pressed="false">02 Pencil MCP</button>
                 <button type="button" data-gt-phase="review" aria-pressed="false">03 Review</button>
                 <button type="button" data-gt-phase="code" aria-pressed="false">04 Demo</button>
               </div>
-              <p class="workflow-output" id="gt-output">Phase 1 (Blueprint): DeepSeek translates prompt + uploaded context (.md, .pdf, images) into <code>blueprint.md</code> with design system, page map, and interaction checklist.</p>
+              <p class="workflow-output" id="gt-output">Phase 1 (Blueprint): DeepSeek translates the prompt and uploaded context (.md, .pdf, images) into blueprint.md with the design system, page map, and interaction checklist.</p>
             </div>
           </div>
         </article>
@@ -147,40 +113,39 @@
       <div class="footer-grid">
         <div class="footer-col">
           <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+          <p>Electrical and computer engineering student. Open-source developer and creator of OpenAssembler.</p>
         </div>
         <div class="footer-col">
-          <h4>Site Tree</h4>
+          <h4>Site</h4>
           <ul>
-            <li><a href="/">Intro</a></li>
+            <li><a href="/">About</a></li>
             <li><a href="/projects/">Projects</a></li>
-            <li><a href="/connect/">Connect</a></li>
+            <li><a href="/connect/">Contact</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Blog Branches</h4>
+          <h4>Writing</h4>
           <ul>
-            <li><a href="/blog/">All Writing</a></li>
-            <li><a href="/blog/technical/">Technical Blog</a></li>
-            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+            <li><a href="/blog/">All writing</a></li>
+            <li><a href="/blog/technical/">Technical</a></li>
+            <li><a href="/blog/insights/">Insights</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Links</h4>
           <ul>
-            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
-            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick tree jump</span>
+        <span>Press ⌘K to search</span>
       </div>
     </div>
   </footer>
-
 
   <div id="liquid-root"></div>
   <script type="module" src="/src/main.tsx"></script>

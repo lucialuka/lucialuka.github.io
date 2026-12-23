@@ -1,46 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3ead8":"#000000"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <meta name="description" content="How removing per-shape rejects, fixing a 192-to-128 register spill, moving index checks onto the GPU, and using per-phase CUDA graphs cut enqueue overhead from 429 µs to 52 µs.">
   <link rel="canonical" href="https://lucaf.me/blog/technical/openassembler-architecture.html">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <script src="/app.js?v=20261210b" defer></script>
+  <script src="/app.js?v=20261223a" defer></script>
   <script src="/visualizations.js?v=20261217a" defer></script>
   <title>Inside OpenAssembler: Removing Host and Memory Bottlenecks for Whole-Model Parity — Lucas Fang</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">LF</span>
-        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
-      </a>
+    <div class="header-inner">
+      <a class="brand" href="/">Lucas Fang</a>
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/">About</a>
         <a class="nav-link" href="/projects/">Projects</a>
         <div class="nav-branch">
-          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <a class="nav-link is-active" href="/blog/">Writing <svg class="icon" style="width:12px;height:12px"><use href="#i-chevron"/></svg></a>
           <div class="nav-dropdown" role="menu">
-            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+            <a href="/blog/technical/"><strong>Technical</strong><span>OpenAssembler, SM80, and distributed learning</span></a>
+            <a href="/blog/insights/"><strong>Insights</strong><span>Essays on engineering and AI</span></a>
           </div>
         </div>
-        <a class="nav-link" href="/connect/">Connect</a>
+        <a class="nav-link" href="/connect/">Contact</a>
       </nav>
       <div class="header-actions">
         <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
@@ -51,37 +45,32 @@
   </header>
 
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Intro</a>
+    <a href="/">About</a>
     <a href="/projects/">Projects</a>
-    <a href="/blog/">Blog</a>
-    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
-    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
-    <a href="/connect/">Connect</a>
+    <a href="/blog/">Writing</a>
+    <a class="is-sub" href="/blog/technical/">Technical</a>
+    <a class="is-sub" href="/blog/insights/">Insights</a>
+    <a href="/connect/">Contact</a>
   </nav>
   <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
-        <span class="crumb-sep">/</span>
-        <a href="/blog/">Blog</a>
-        <span class="crumb-sep">/</span>
-        <a href="/blog/technical/">Technical Blog</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">Runtime &amp; Whole-Model Parity</span>
-      </nav>
+    <div class="container crumb">
+      <a href="/">About</a><span>/</span>
+      <a href="/blog/">Writing</a><span>/</span>
+      <a href="/blog/technical/">Technical</a><span>/</span>
+      <span>Runtime &amp; Whole-Model Parity</span>
     </div>
 
     <article class="prose">
       <div class="container-narrow">
-        <header class="prose-header reveal">
-          <div class="eyebrow">Technical Blog · 02 · Runtime &amp; Whole-Model Parity</div>
+        <header class="prose-header">
+          <p class="kicker">Technical</p>
           <h1>Inside OpenAssembler: Removing Host and Memory Bottlenecks for Whole-Model Parity</h1>
           <p class="lede">How removing per-shape rejects, fixing a 192-to-128 register spill, moving index checks onto the GPU, and using per-phase CUDA graphs cut enqueue overhead from 429 µs to 52 µs.</p>
-          <div class="article-meta" style="margin-top:14px;"><span class="pill">Target: A100 / SM80</span><span class="pill">Snapshot: Dec 2 Corpus + Dec 7–17 Updates</span><span>Runtime Optimization · Dec 2026</span></div>
+          <div class="article-meta"><span class="pill">Target: A100 / SM80</span><span class="pill">Snapshot: Dec 2 Corpus + Dec 7–17 Updates</span><span>Runtime Optimization · Dec 2026</span></div>
         </header>
 
         <div class="prose-body">
-<p>For the current five-layer architecture, read <a href="/blog/technical/openassembler-top-to-bottom.html" style="color:var(--accent);text-decoration:underline">OpenAssembler Top to Bottom</a>, or visit the documentation site at <a href="https://openassembler.lucaf.me" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">openassembler.lucaf.me</a> and the paper at <a href="https://arxiv.org/abs/2612.18701" style="color:var(--accent);text-decoration:underline" target="_blank" rel="noopener noreferrer">arXiv:2612.18701</a>.</p>
+<p>For the current five-layer architecture, read <a href="/blog/technical/openassembler-top-to-bottom.html">OpenAssembler Top to Bottom</a>, or visit the documentation site at <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer">openassembler.lucaf.me</a> and the paper at <a href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">arXiv:2612.18701</a>.</p>
 <p>This article focuses on a specific engineering problem in OpenAssembler&#x27;s runtime: why whole-model training and inference performance often depends as much on host launch latency and device error checking as on raw matrix throughput.</p>
 <h2>1. Two Frontends Sharing One Backend</h2>
 <p>Machine learning repositories usually mix high-level framework modules with small custom kernels. OpenAssembler handles both inputs through two converging frontends backed by one SM80 machine emitter and direct CUDA driver runtime:</p>
@@ -103,7 +92,7 @@
 <div data-viz="oa-bench"></div>
 <h2>4. Where Throughput Still Trails</h2>
 <blockquote><p><strong>Bottleneck Check:</strong> On <code>causal_decoder · standard</code> inference in the Dec 2 run, OpenAssembler finished in <code>357 µs</code> compared to TorchInductor&#x27;s <code>339 µs</code> (<code>0.95×</code>). Profiling traced the gap directly to the large FP32 LM-head GEMM, which executed at roughly half of cuBLAS SGEMM speed. Similarly, on the broader December benchmark branch, large dense inference shapes stood at <code>2/10</code> parity against TorchInductor (<code>9/10</code> on small and standard inference).</p></blockquote>
-<p>When host launch overhead disappears, compute-heavy single matrix multiplies expose raw instruction scheduling efficiency. To see how OpenAssembler mapped 128-bit SM80 words from bit-flip probes and diagnosed hardware barrier hazards, read <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline">Black-Box SM80 SASS</a>.</p>
+<p>When host launch overhead disappears, compute-heavy single matrix multiplies expose raw instruction scheduling efficiency. To see how OpenAssembler mapped 128-bit SM80 words from bit-flip probes and diagnosed hardware barrier hazards, read <a href="/blog/technical/sm80-reverse-engineering.html">Black-Box SM80 SASS</a>.</p>
         </div>
       </div>
     </article>
@@ -113,36 +102,36 @@
       <div class="footer-grid">
         <div class="footer-col">
           <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+          <p>Electrical and computer engineering student. Open-source developer and creator of OpenAssembler.</p>
         </div>
         <div class="footer-col">
-          <h4>Site Tree</h4>
+          <h4>Site</h4>
           <ul>
-            <li><a href="/">Intro</a></li>
+            <li><a href="/">About</a></li>
             <li><a href="/projects/">Projects</a></li>
-            <li><a href="/connect/">Connect</a></li>
+            <li><a href="/connect/">Contact</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Blog Branches</h4>
+          <h4>Writing</h4>
           <ul>
-            <li><a href="/blog/">All Writing</a></li>
-            <li><a href="/blog/technical/">Technical Blog</a></li>
-            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+            <li><a href="/blog/">All writing</a></li>
+            <li><a href="/blog/technical/">Technical</a></li>
+            <li><a href="/blog/insights/">Insights</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Links</h4>
           <ul>
-            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
-            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick tree jump</span>
+        <span>Press ⌘K to search</span>
       </div>
     </div>
   </footer>

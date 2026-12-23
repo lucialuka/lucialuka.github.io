@@ -1,25 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3ead8":"#000000"}catch(e){document.documentElement.dataset.theme="dark"}</script>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <title>404 — Lucas Fang</title>
+  <script src="/app.js?v=20261223a" defer></script>
+  <title>Page not found — Lucas Fang</title>
 </head>
 <body>
-  <main class="container" style="min-height:100svh;display:grid;place-items:center;padding:40px 0;">
-    <div class="surface-card" style="padding:40px;max-width:560px;width:100%;">
-      <div class="eyebrow">404 · Route Not Found</div>
-      <h1 style="font-size:clamp(32px,5vw,48px);margin-top:12px;">Off the tree.</h1>
-      <p style="margin-top:14px;">This path does not exist in the site tree. Jump back to one of the main branches below.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;">
-        <a class="btn btn-primary" href="/">Intro</a>
+  <main class="not-found">
+    <div class="container" style="max-width:560px;">
+      <p class="kicker">404</p>
+      <h1>This page is not here.</h1>
+      <p class="lede">The address does not match a page on this site.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/">About</a>
         <a class="btn btn-secondary" href="/projects/">Projects</a>
-        <a class="btn btn-secondary" href="/blog/">Blog</a>
-        <a class="btn btn-secondary" href="/connect/">Connect</a>
+        <a class="btn btn-secondary" href="/blog/">Writing</a>
+        <a class="btn btn-secondary" href="/connect/">Contact</a>
       </div>
     </div>
   </main>

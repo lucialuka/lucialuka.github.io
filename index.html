@@ -1,53 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
-  <meta name="description" content="Qingyang (Lucas) Fang is a electrical and computer engineering working across full-stack software, AI infrastructure, MLOps, and hardware design.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#000000">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3ead8":"#000000"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+  <meta name="description" content="Qingyang (Lucas) Fang works across electrical and computer engineering, software, AI infrastructure, and hardware design.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Lucas Fang — Software, AI &amp; Hardware">
-  <meta property="og:description" content="Meet Qingyang (Lucas) Fang: electrical and computer engineering, OpenAssembler creator, and builder across software, AI systems, and hardware.">
+  <meta property="og:title" content="Lucas Fang">
+  <meta property="og:description" content="Qingyang (Lucas) Fang — software, AI systems, and hardware–software co-design.">
   <meta property="og:url" content="https://lucaf.me/">
   <link rel="canonical" href="https://lucaf.me/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="preload" href="/assets/fonts/manrope-variable.ttf" as="font" type="font/ttf" crossorigin>
-  <script src="/app.js?v=20261210b" defer></script>
-  <title>Lucas Fang — Software, AI &amp; Hardware</title>
+  <link rel="preload" href="/assets/fonts/tinos-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <script src="/app.js?v=20261223a" defer></script>
+  <title>Lucas Fang</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4"/></symbol>
   </svg>
 
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">LF</span>
-        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
-      </a>
+    <div class="header-inner">
+      <a class="brand" href="/">Lucas Fang</a>
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link is-active" href="/">Intro</a>
+        <a class="nav-link is-active" href="/">About</a>
         <a class="nav-link" href="/projects/">Projects</a>
         <div class="nav-branch">
-          <a class="nav-link" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+          <a class="nav-link" href="/blog/">Writing <svg class="icon" style="width:12px;height:12px"><use href="#i-chevron"/></svg></a>
           <div class="nav-dropdown" role="menu">
-            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+            <a href="/blog/technical/"><strong>Technical</strong><span>OpenAssembler, SM80, and distributed learning</span></a>
+            <a href="/blog/insights/"><strong>Insights</strong><span>Essays on engineering and AI</span></a>
           </div>
         </div>
-        <a class="nav-link" href="/connect/">Connect</a>
+        <a class="nav-link" href="/connect/">Contact</a>
       </nav>
       <div class="header-actions">
         <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
@@ -58,76 +50,57 @@
   </header>
 
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Intro</a>
+    <a href="/">About</a>
     <a href="/projects/">Projects</a>
-    <a href="/blog/">Blog</a>
-    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
-    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
-    <a href="/connect/">Connect</a>
+    <a href="/blog/">Writing</a>
+    <a class="is-sub" href="/blog/technical/">Technical</a>
+    <a class="is-sub" href="/blog/insights/">Insights</a>
+    <a href="/connect/">Contact</a>
   </nav>
 
   <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Site location">
-        <span class="crumb-current">Intro</span>
-      </nav>
-    </div>
+    <section class="page-hero">
+      <div class="container">
+        <p class="kicker">Qingyang (Lucas) Fang · California</p>
+        <h1>Hardware–software co-design, from kernels to silicon.</h1>
+        <p class="lede">I am an electrical and computer engineering student working across full-stack software, AI infrastructure, MLOps, and hardware. My current work includes OpenAssembler, an open-source compiler for NVIDIA Ampere, and research on decentralized learning at the UCSC Inter-Networking Research Group.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/projects/">View Projects</a>
+          <a class="btn btn-secondary" href="/blog/">Read Writing</a>
+          <a class="btn btn-secondary" href="/connect/">Contact</a>
+        </div>
+      </div>
+    </section>
 
-    <!-- Personal Intro -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy reveal">
-          <div class="eyebrow">Qingyang (Lucas) Fang · California, US</div>
-          <h1>Hi, I’m <span class="accent-word">Lucas.</span></h1>
-          <p class="hero-bio">
-            I’m a electrical and computer engineering student who enjoys building across the software stack, from full-stack applications and AI infrastructure to low-level systems and hardware.
-          </p>
-          <p class="hero-bio">
-            My work includes <strong>OpenAssembler</strong>, an open-source compiler for NVIDIA Ampere, alongside interests in MLOps, RTL, ASIC design, design verification, and power electronics. I’ve also worked on decentralized learning research at the UCSC Inter-Networking Research Group.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-primary" href="/projects/">Explore Projects <svg class="icon"><use href="#i-arrow"/></svg></a>
-            <a class="btn btn-secondary" href="/blog/">Read the Blog</a>
-            <a class="btn btn-ghost" href="/connect/">Connect <svg class="icon"><use href="#i-up-right"/></svg></a>
+    <section class="section">
+      <div class="container split">
+        <div>
+          <h2 class="section-title">About</h2>
+          <div class="group">
+            <div class="group-row">
+              <h3>Software</h3>
+              <p class="muted">Full-stack development, Python, C/C++, and CUDA.</p>
+            </div>
+            <div class="group-row">
+              <h3>AI systems</h3>
+              <p class="muted">AI infrastructure, MLOps, ML systems, and GPU compilers.</p>
+            </div>
+            <div class="group-row">
+              <h3>Hardware</h3>
+              <p class="muted">RTL, ASIC design, design verification, and power electronics.</p>
+            </div>
           </div>
         </div>
-
-        <aside class="profile-panel reveal" aria-label="Profile and GitHub statistics">
-          <div class="profile-panel-heading">
-            <div>
-              <div class="eyebrow">Profile</div>
-              <h2>What I work on</h2>
-            </div>
-            <a class="profile-github-link" href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer" aria-label="View Lucas Fang on GitHub">GitHub <svg class="icon"><use href="#i-up-right"/></svg></a>
+        <div>
+          <h2 class="section-title">Details</h2>
+          <div class="group">
+            <div class="group-row"><p class="meta">Based in</p><p>California, US</p></div>
+            <div class="group-row"><p class="meta">Education</p><p>Hangzhou Foreign Languages School</p></div>
+            <div class="group-row"><p class="meta">Languages</p><p>English, Mandarin, French</p></div>
           </div>
-
-          <div class="profile-skill-groups" aria-label="Technical interests">
-            <div class="profile-skill-row">
-              <h3>Software</h3>
-              <p>Full-stack development · Python · C/C++ · CUDA</p>
-            </div>
-            <div class="profile-skill-row">
-              <h3>AI systems</h3>
-              <p>AI infrastructure · MLOps · ML systems · GPU compilers</p>
-            </div>
-            <div class="profile-skill-row">
-              <h3>Hardware</h3>
-              <p>RTL · ASIC design · Design verification · Power electronics</p>
-            </div>
-          </div>
-
-          <dl class="profile-facts">
-            <div><dt>Based in</dt><dd>California, US</dd></div>
-            <div><dt>Education</dt><dd>Hangzhou Foreign Languages School</dd></div>
-            <div><dt>Languages</dt><dd>English · Mandarin Chinese · French Learner</dd></div>
-          </dl>
-
-          <section class="github-stats" id="github-stats" aria-labelledby="github-stats-title">
-            <div class="github-stats-heading">
-              <h3 id="github-stats-title">GitHub</h3>
-              <span id="github-stats-status" role="status" aria-live="polite">Loading public stats…</span>
-            </div>
-            <div class="github-stat-grid">
+          <div class="group github-stats" id="github-stats" style="margin-top:16px;padding:16px 18px;">
+            <p class="meta" id="github-stats-status" role="status" aria-live="polite">Loading public GitHub counts…</p>
+            <div class="github-stat-grid" style="margin-top:12px;">
               <a href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">
                 <span>OpenAssembler stars</span><strong id="github-openassembler-stars">—</strong>
               </a>
@@ -138,233 +111,155 @@
                 <span>Followers</span><strong id="github-followers">—</strong>
               </a>
             </div>
-          </section>
-        </aside>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- Overview for Projects -->
     <section class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <div class="eyebrow">Projects Overview</div>
-            <h2>Selected systems work.</h2>
+        <h2 class="section-title">Projects</h2>
+        <p class="section-copy">Selected systems work, led by OpenAssembler and accompanied by Grand Tool.</p>
+
+        <article class="group" id="openassembler">
+          <div class="group-row">
+            <p class="meta">Primary project · Apache 2.0 · NVIDIA SM80</p>
+            <h3>OpenAssembler</h3>
+            <p>A native NVIDIA SM80/A100 compiler that takes zero-TOML PyTorch repositories, typed <code>@kernel</code> Python, CUDA C++, and PTX to verified SASS and CUDA 12/13 cubins, without Triton, Inductor, or cuBLAS fallback.</p>
+            <div class="stat-row">
+              <div><strong class="tabular">23 / 24</strong><span>vs. Inductor, small/std</span></div>
+              <div><strong class="tabular">5,848</strong><span>Local tests passing</span></div>
+              <div><strong class="tabular">627</strong><span>SM80 templates · ABI v8</span></div>
+            </div>
+            <div class="resource-links">
+              <a class="resource-link" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer"><span class="resource-logo website" aria-hidden="true"></span>Website</a>
+              <a class="resource-link" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+              <a class="resource-link" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer"><span class="resource-logo github" aria-hidden="true"></span>GitHub</a>
+            </div>
           </div>
-          <p>Focused engineering builds — led by OpenAssembler for native GPU compilation, alongside Grand Tool for inspectable AI UI workflows.</p>
-        </div>
+        </article>
 
-        <div class="overview-grid">
-          <article class="surface-card is-interactive overview-card is-major reveal">
-            <div>
-              <div class="card-kicker">
-                <span class="pill pill-accent">Primary Project · Open Source</span>
-                <span class="tabular">Apache 2.0 · NVIDIA SM80</span>
-              </div>
-              <h3 style="margin-top:16px;font-size:28px;">OpenAssembler</h3>
-              <p style="margin-top:10px;font-size:15.5px;">
-                Native NVIDIA SM80/A100 compiler taking zero-TOML PyTorch repos, typed <code>@kernel</code> Python, CUDA C++, and PTX straight to verified SASS and CUDA 12/13 cubins, without Triton, Inductor, or cuBLAS fallback. Full documentation and benchmarks live on <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a>.
-              </p>
+        <article class="group" id="grandtool">
+          <div class="group-row">
+            <p class="meta">Secondary project · MCP workflow</p>
+            <h3>Grand Tool</h3>
+            <p>An MCP-first local pipeline that turns prompts and context files into structured UI blueprints, Pencil designs, human-reviewed artifacts, and HTML or React demos.</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://github.com/lucialuka/UI-Automation" target="_blank" rel="noopener noreferrer"><span class="resource-logo github" aria-hidden="true"></span>GitHub</a>
             </div>
-            <div>
-              <div class="stat-strip">
-                <div class="stat-cell">
-                  <strong class="tabular">23 / 24</strong>
-                  <span>vs. Inductor (small/std Dec 7)</span>
-                </div>
-                <div class="stat-cell">
-                  <strong class="tabular">5,848</strong>
-                  <span>Local tests passing</span>
-                </div>
-                <div class="stat-cell">
-                  <strong class="tabular">627</strong>
-                  <span>SM80 templates · ABI v8</span>
-                </div>
-              </div>
-              <div class="card-links" style="margin-top:20px;">
-                <a class="btn btn-primary" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer">Website &amp; Docs <svg class="icon"><use href="#i-up-right"/></svg></a>
-                <a class="btn btn-secondary" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">Paper (arXiv) <svg class="icon"><use href="#i-up-right"/></svg></a>
-                <a class="btn btn-secondary" href="/blog/technical/openassembler-top-to-bottom.html">Architecture Post</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="surface-card is-interactive overview-card reveal">
-            <div>
-              <div class="card-kicker">
-                <span class="pill">Secondary Project</span>
-                <span>MCP Workflow</span>
-              </div>
-              <h3 style="margin-top:16px;">Grand Tool</h3>
-              <p style="margin-top:10px;font-size:14.5px;">
-                An MCP-first local pipeline turning prompts and context files into structured UI blueprints, Pencil designs, human-reviewed artifacts, and HTML or React demos.
-              </p>
-            </div>
-            <div class="card-links">
-              <a class="btn btn-secondary" href="/projects/#grandtool">View Overview <svg class="icon"><use href="#i-arrow"/></svg></a>
-              <a class="btn btn-ghost" href="https://github.com/lucialuka/UI-Automation" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon"><use href="#i-up-right"/></svg></a>
-            </div>
-          </article>
-        </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- Experiences, Research & Recognition -->
     <section class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <div class="eyebrow">Experience &amp; Background</div>
-            <h2>Research, engineering, and foundations.</h2>
+        <h2 class="section-title">Research</h2>
+        <article class="group">
+          <div class="group-row">
+            <p class="meta">University of California, Santa Cruz · Jun – Aug 2026</p>
+            <h3>Machine Learning Intern, Inter-Networking Research Group</h3>
+            <ul class="exp-points">
+              <li>Researched machine learning dynamics in peer-to-peer decentralized networks, analyzing soft-clustered gossip knowledge distillation convergence toward an <span class="tabular">O(1 / ηT)</span> rate.</li>
+              <li>Built and integrated network simulation protocols into decentralized training testbeds, and applied IID data engineering to reduce noise into a ~5% neighborhood of the theoretical convergence rate down to a fixed noise floor.</li>
+              <li>Published a preprint on arXiv (<code>arXiv:2609.01952</code>) demonstrating 40–61× function-space disagreement contraction across heterogeneous model architectures.</li>
+            </ul>
+            <div class="resource-links">
+              <a class="resource-link" href="/blog/technical/gossip-kd-convergence.html"><span class="resource-logo website" aria-hidden="true"></span>Website</a>
+              <a class="resource-link" href="https://arxiv.org/abs/2609.01952" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+            </div>
           </div>
-          <p>Grounded in computational mathematics, decentralized learning theory, and systems verification.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2 class="section-title">Publications</h2>
+        <div class="group">
+          <article class="group-row pub-item">
+            <h3>OpenAssembler: Customized Machine Learning Compilation and Whole-Model Execution</h3>
+            <p class="meta">arXiv:2612.18701 · ML systems and compilers</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer"><span class="resource-logo website" aria-hidden="true"></span>Website</a>
+              <a class="resource-link" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+              <a class="resource-link" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer"><span class="resource-logo github" aria-hidden="true"></span>GitHub</a>
+            </div>
+          </article>
+          <article class="group-row pub-item">
+            <h3>Turning Experience into Better Decisions: Test-Time Evolution for LLM Agents</h3>
+            <p class="meta">NeurIPS 2026 Workshop (PALM) · Trident Framework</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://openreview.net/pdf?id=FAZM1G8JJZ" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+            </div>
+          </article>
+          <article class="group-row pub-item">
+            <h3>Convergence Theory of Knowledge Distillation in Asynchronous P2P Gossip Learning Network</h3>
+            <p class="meta">arXiv:2609.01952 · Decentralized ML</p>
+            <div class="resource-links">
+              <a class="resource-link" href="/blog/technical/gossip-kd-convergence.html"><span class="resource-logo website" aria-hidden="true"></span>Website</a>
+              <a class="resource-link" href="https://arxiv.org/abs/2609.01952" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+            </div>
+          </article>
+          <article class="group-row pub-item">
+            <h3>Predictive Memory Localization: Forecasting Selective Intervention Paths from Internal Signals</h3>
+            <p class="meta">arXiv preprint · LLM interpretability</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://arxiv.org/pdf/2608.12892" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+            </div>
+          </article>
+          <article class="group-row pub-item">
+            <h3>Data Leakages in Lattice Based Cryptography System from Discrete Gaussian Distribution</h3>
+            <p class="meta">Post-quantum cryptography · Side-channel analysis</p>
+            <div class="resource-links">
+              <a class="resource-link" href="https://scholar.google.com/citations?user=5snMbcMAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer"><span class="resource-logo paper" aria-hidden="true"></span>Paper</a>
+            </div>
+          </article>
         </div>
+      </div>
+    </section>
 
-        <div class="exp-layout">
-          <div class="edu-stack">
-            <article class="surface-card exp-card reveal">
-              <div class="exp-header">
-                <div>
-                  <h3>University of California, Santa Cruz</h3>
-                  <div class="exp-role">Machine Learning Intern · UCSC Inter-Networking Research Group</div>
-                </div>
-                <span class="exp-period">Jun – Aug 2026</span>
-              </div>
-              <ul class="exp-points">
-                <li>Researched machine learning dynamics in peer-to-peer decentralized networks, analyzing soft-clustered gossip knowledge distillation convergence toward an <span class="tabular">O(1 / ηT)</span> rate.</li>
-                <li>Built and integrated network simulation protocols into decentralized training testbeds; applied IID data engineering to reduce noise into a ~5% neighborhood of the theoretical convergence rate down to a fixed noise floor.</li>
-                <li>Published preprint on arXiv (<code>arXiv:2609.01952</code>), demonstrating 40–61× function-space disagreement contraction across heterogeneous model architectures.</li>
-              </ul>
-              <div class="exp-metrics">
-                <div class="exp-metric">
-                  <strong class="tabular">O(1 / ηT)</strong>
-                  <span>Convergence rate</span>
-                </div>
-                <div class="exp-metric">
-                  <strong class="tabular">~5%</strong>
-                  <span>Noise neighborhood</span>
-                </div>
-                <div class="exp-metric">
-                  <strong class="tabular">40–61×</strong>
-                  <span>Disagreement drop</span>
-                </div>
-              </div>
-              <div style="margin-top:16px;">
-                <a class="btn btn-ghost" style="padding-left:0" href="/blog/technical/gossip-kd-convergence.html">Read the convergence &amp; simulator post <svg class="icon"><use href="#i-arrow"/></svg></a>
-              </div>
-            </article>
-
-            <article class="surface-card exp-card reveal">
-              <div class="exp-header">
-                <div>
-                  <h3>Hangzhou Foreign Languages School</h3>
-                  <div class="exp-role">High School Diploma · Computational and Applied Mathematics</div>
-                </div>
-                <span class="exp-period">2024 – 2027</span>
-              </div>
-              <p style="font-size:14.5px;">Focusing on computational mathematics, statistical modeling, and independent systems engineering alongside competitive mathematics.</p>
-            </article>
-          </div>
-
-          <div class="edu-stack">
-            <div class="pub-list reveal">
-              <div class="eyebrow" style="margin-bottom:4px;">Selected Publications &amp; Preprints</div>
-              <article class="surface-card pub-item">
-                <h4>OpenAssembler: Customized Machine Learning Compilation and Whole-Model Execution</h4>
-                <div class="pub-meta">
-                  <span>arXiv:2612.18701 · ML Systems &amp; Compilers</span>
-                  <a class="btn-ghost" style="padding:2px 8px;border-radius:8px;font-size:12.5px" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
-                </div>
-              </article>
-              <article class="surface-card pub-item">
-                <h4>Turning Experience into Better Decisions: Test-Time Evolution for LLM Agents</h4>
-                <div class="pub-meta">
-                  <span>NeurIPS 2026 Workshop (PALM) · Trident Framework</span>
-                  <a class="btn-ghost" style="padding:2px 8px;border-radius:8px;font-size:12.5px" href="https://openreview.net/pdf?id=FAZM1G8JJZ" target="_blank" rel="noopener noreferrer">OpenReview ↗</a>
-                </div>
-              </article>
-              <article class="surface-card pub-item">
-                <h4>Convergence Theory of Knowledge Distillation in Asynchronous P2P Gossip Learning Network</h4>
-                <div class="pub-meta">
-                  <span>arXiv:2609.01952 · Decentralized ML</span>
-                  <a class="btn-ghost" style="padding:2px 8px;border-radius:8px;font-size:12.5px" href="https://arxiv.org/abs/2609.01952" target="_blank" rel="noopener noreferrer">arXiv ↗</a>
-                </div>
-              </article>
-              <article class="surface-card pub-item">
-                <h4>Predictive Memory Localization: Forecasting Selective Intervention Paths from Internal Signals</h4>
-                <div class="pub-meta">
-                  <span>arXiv Preprint · LLM Interpretability</span>
-                  <a class="btn-ghost" style="padding:2px 8px;border-radius:8px;font-size:12.5px" href="https://arxiv.org/pdf/2608.12892" target="_blank" rel="noopener noreferrer">Scholar ↗</a>
-                </div>
-              </article>
-              <article class="surface-card pub-item">
-                <h4>Data Leakages in Lattice Based Cryptography System from Discrete Gaussian Distribution</h4>
-                <div class="pub-meta">
-                  <span>Post-Quantum Cryptography · Side-Channel Analysis</span>
-                  <a class="btn-ghost" style="padding:2px 8px;border-radius:8px;font-size:12.5px" href="https://scholar.google.com/citations?user=5snMbcMAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Scholar ↗</a>
-                </div>
-              </article>
+    <section class="section">
+      <div class="container split">
+        <div>
+          <h2 class="section-title">Education</h2>
+          <article class="group">
+            <div class="group-row">
+              <p class="meta">2024 – 2027</p>
+              <h3>Hangzhou Foreign Languages School</h3>
+              <p class="muted">High school diploma with a focus on computational and applied mathematics, statistical modeling, and independent systems engineering.</p>
             </div>
-
-            <div class="reveal">
-              <div class="eyebrow" style="margin:8px 0 10px;">Honors &amp; Mathematical Competitions</div>
-              <div class="awards-grid">
-                <div class="award-tile">
-                  <strong>Berkeley Math Tournament</strong>
-                  <span>National Individual 1st Place</span>
-                </div>
-                <div class="award-tile">
-                  <strong>Stanford Math Tournament</strong>
-                  <span>Global Team 3rd Place</span>
-                </div>
-                <div class="award-tile">
-                  <strong>Int'l Math Modeling Challenge</strong>
-                  <span>International Finalist</span>
-                </div>
-                <div class="award-tile">
-                  <strong>AMC, AIME &amp; Olympiads</strong>
-                  <span>AIME Qualifier, USAMO Qualifier</span>
-                </div>
-              </div>
-            </div>
+          </article>
+        </div>
+        <div>
+          <h2 class="section-title">Honors</h2>
+          <div class="award-grid">
+            <div class="award-tile"><strong>Berkeley Math Tournament</strong><span>National Individual 1st Place</span></div>
+            <div class="award-tile"><strong>Stanford Math Tournament</strong><span>Global Team 3rd Place</span></div>
+            <div class="award-tile"><strong>International Math Modeling Challenge</strong><span>International Finalist</span></div>
+            <div class="award-tile"><strong>AMC, AIME, and Olympiads</strong><span>AIME Qualifier, USAMO Qualifier</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Tree Navigation Portal -->
-    <section class="section-tight">
+    <section class="section">
       <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <div class="eyebrow">Site Directory</div>
-            <h2>Continue through the tree.</h2>
-          </div>
-        </div>
-        <div class="tree-portal-grid reveal">
-          <a class="surface-card is-interactive portal-card" href="/blog/technical/">
+        <h2 class="section-title">Writing</h2>
+        <div class="group">
+          <a class="list-row" href="/blog/technical/">
             <div>
-              <span class="pill pill-accent">Blog / Technical</span>
-              <h3 style="margin-top:12px;">Technical Blog</h3>
-              <p style="margin-top:8px;">Visual walkthroughs of OpenAssembler's top-to-bottom architecture, SM80 128-bit instruction reverse engineering, and P2P gossip convergence.</p>
+              <h3>Technical</h3>
+              <p class="muted">OpenAssembler architecture, SM80 instruction recovery, and P2P gossip convergence.</p>
             </div>
-            <span class="btn-ghost" style="padding-left:0">Explore 4 articles →</span>
+            <span class="meta">4 articles</span>
           </a>
-          <a class="surface-card is-interactive portal-card" href="/blog/insights/">
+          <a class="list-row" href="/blog/insights/">
             <div>
-              <span class="pill">Blog / Insights</span>
-              <h3 style="margin-top:12px;">Insights &amp; Opinions</h3>
-              <p style="margin-top:8px;">Handwritten essays on AI's effects on engineering, work and employment, and why human verification remains essential.</p>
+              <h3>Insights</h3>
+              <p class="muted">Essays on engineering, work, and verification in the AI era.</p>
             </div>
-            <span class="btn-ghost" style="padding-left:0">Read 3 essays →</span>
-          </a>
-          <a class="surface-card is-interactive portal-card" href="/connect/">
-            <div>
-              <span class="pill pill-emerald">Direct Links</span>
-              <h3 style="margin-top:12px;">Connect</h3>
-              <p style="margin-top:8px;">Open to hardware–software co-design and full-stack software engineering. Reach out on LinkedIn, GitHub, or Email.</p>
-            </div>
-            <span class="btn-ghost" style="padding-left:0">Contact info →</span>
+            <span class="meta">4 essays</span>
           </a>
         </div>
       </div>
@@ -376,36 +271,36 @@
       <div class="footer-grid">
         <div class="footer-col">
           <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Eletrical/Mechanical Engineering student.  Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+          <p>Electrical and computer engineering student. Open-source developer and creator of OpenAssembler.</p>
         </div>
         <div class="footer-col">
-          <h4>Site Tree</h4>
+          <h4>Site</h4>
           <ul>
-            <li><a href="/">Intro</a></li>
+            <li><a href="/">About</a></li>
             <li><a href="/projects/">Projects</a></li>
-            <li><a href="/connect/">Connect</a></li>
+            <li><a href="/connect/">Contact</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Blog Branches</h4>
+          <h4>Writing</h4>
           <ul>
-            <li><a href="/blog/">All Writing</a></li>
-            <li><a href="/blog/technical/">Technical Blog</a></li>
-            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
+            <li><a href="/blog/">All writing</a></li>
+            <li><a href="/blog/technical/">Technical</a></li>
+            <li><a href="/blog/insights/">Insights</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h4>Links</h4>
           <ul>
-            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
-            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
+            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub</a></li>
             <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
           </ul>
         </div>
       </div>
       <div class="footer-bottom">
         <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick tree jump</span>
+        <span>Press ⌘K to search</span>
       </div>
     </div>
   </footer>

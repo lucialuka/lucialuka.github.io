@@ -33,5 +33,5 @@ Dec 17 updates cover zero-TOML static AST discovery with opt-in 3-gate CEGIS dis
 
 ## Typography
 
-- [Manrope](https://github.com/google/fonts/tree/main/ofl/manrope), SIL Open Font License 1.1.
-- [DM Mono](https://github.com/google/fonts/tree/main/ofl/dmmono), SIL Open Font License 1.1.
+- Body text: Times New Roman, with Tinos as the bundled metric-compatible fallback.
+- Interface: system UI fonts.

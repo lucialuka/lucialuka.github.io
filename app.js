@@ -1,33 +1,14 @@
 'use strict';
 
-document.documentElement.classList.add('js');
-
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-const revealElements = $$('.reveal');
-if ('IntersectionObserver' in window) {
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
-  revealElements.forEach(element => revealObserver.observe(element));
-} else {
-  revealElements.forEach(element => element.classList.add('is-visible'));
-}
-
-// Theme toggle + OS preference sync
 const themeToggle = $('.theme-toggle');
 const themeMeta = $('meta[name="theme-color"]');
 
 function applyTheme(theme, persist) {
   document.documentElement.dataset.theme = theme;
-  if (themeMeta) {
-    themeMeta.content = theme === 'dark' ? '#000000' : '#f6f0ff';
-  }
+  if (themeMeta) themeMeta.content = theme === 'light' ? '#f3ead8' : '#000000';
   if (themeToggle) {
     themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     const iconUse = $('use', themeToggle);
@@ -38,7 +19,7 @@ function applyTheme(theme, persist) {
   }
 }
 
-applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', false);
+applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark', false);
 
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
@@ -46,13 +27,6 @@ if (themeToggle) {
   });
 }
 
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-  let stored = null;
-  try { stored = localStorage.getItem('theme'); } catch { /* ignore */ }
-  if (!stored) applyTheme(event.matches ? 'dark' : 'light', false);
-});
-
-// Mobile navigation drawer
 const menuToggle = $('.menu-toggle');
 const mobileNav = $('#mobile-nav');
 
@@ -70,20 +44,19 @@ if (menuToggle && mobileNav) {
     menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
     mobileNav.hidden = !open;
   });
-  $$('a', mobileNav).forEach(link => link.addEventListener('click', closeMobileMenu));
-  document.addEventListener('keydown', event => {
+  $$('a', mobileNav).forEach((link) => link.addEventListener('click', closeMobileMenu));
+  document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !mobileNav.hidden) {
       closeMobileMenu();
       menuToggle.focus();
     }
   });
-  window.matchMedia('(min-width: 721px)').addEventListener('change', event => {
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (event) => {
     if (event.matches) closeMobileMenu();
   });
 }
 
-// Desktop Blog dropdown hover-bridge & grace timer
-$$('.nav-branch').forEach(branch => {
+$$('.nav-branch').forEach((branch) => {
   let closeTimer = null;
   const open = () => {
     if (closeTimer) {
@@ -94,42 +67,22 @@ $$('.nav-branch').forEach(branch => {
   };
   const scheduleClose = () => {
     if (closeTimer) window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(() => {
-      branch.classList.remove('is-open');
-    }, 320);
+    closeTimer = window.setTimeout(() => branch.classList.remove('is-open'), 240);
   };
   branch.addEventListener('mouseenter', open);
   branch.addEventListener('mouseleave', scheduleClose);
   branch.addEventListener('focusin', open);
-  branch.addEventListener('focusout', event => {
+  branch.addEventListener('focusout', (event) => {
     if (!branch.contains(event.relatedTarget)) scheduleClose();
   });
-  document.addEventListener('keydown', event => {
+  document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') branch.classList.remove('is-open');
   });
 });
 
-const progress = $('.scroll-progress');
-let scrollPending = false;
-function updateScrollProgress() {
-  if (progress) {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progress.style.width = `${max > 0 ? (window.scrollY / max) * 100 : 0}%`;
-  }
-  scrollPending = false;
-}
-window.addEventListener('scroll', () => {
-  if (scrollPending) return;
-  scrollPending = true;
-  window.requestAnimationFrame(updateScrollProgress);
-}, { passive: true });
-window.addEventListener('resize', updateScrollProgress);
-updateScrollProgress();
-
 const yearEl = $('#copyright-year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-// Public GitHub counts; keep a short-lived local copy for rate-limit and offline resilience.
 const githubStats = $('#github-stats');
 if (githubStats) {
   const cacheKey = 'lucialuka:public-github-stats:v1';
@@ -140,7 +93,7 @@ if (githubStats) {
   const statEls = {
     stars: $('#github-openassembler-stars', githubStats),
     repos: $('#github-public-repos', githubStats),
-    followers: $('#github-followers', githubStats)
+    followers: $('#github-followers', githubStats),
   };
 
   function renderGithubStats(data) {
@@ -156,7 +109,7 @@ if (githubStats) {
     const entry = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (entry && Number.isFinite(entry.updatedAt)) {
       const age = Date.now() - entry.updatedAt;
-      if (age >= 0 && age < cacheMaxAge && ['stars', 'repos', 'followers'].every(key => Number.isFinite(entry[key]))) {
+      if (age >= 0 && age < cacheMaxAge && ['stars', 'repos', 'followers'].every((key) => Number.isFinite(entry[key]))) {
         cached = entry;
         cacheIsFresh = age < cacheTtl;
       }
@@ -165,17 +118,13 @@ if (githubStats) {
 
   if (cached) {
     renderGithubStats(cached);
-    if (statusEl) statusEl.textContent = cacheIsFresh
-      ? 'Saved public counts · refreshing'
-      : 'Last saved counts · refreshing';
+    if (statusEl) statusEl.textContent = cacheIsFresh ? 'Saved public counts · refreshing' : 'Last saved counts · refreshing';
   }
 
-  const requestOptions = {
-    headers: { Accept: 'application/vnd.github+json' }
-  };
+  const requestOptions = { headers: { Accept: 'application/vnd.github+json' } };
   Promise.all([
     fetch('https://api.github.com/users/lucialuka', requestOptions),
-    fetch('https://api.github.com/repos/lucialuka/OpenAssembler', requestOptions)
+    fetch('https://api.github.com/repos/lucialuka/OpenAssembler', requestOptions),
   ]).then(async ([userResponse, repositoryResponse]) => {
     if (!userResponse.ok || !repositoryResponse.ok) throw new Error('GitHub stats request failed');
     const [user, repository] = await Promise.all([userResponse.json(), repositoryResponse.json()]);
@@ -183,9 +132,9 @@ if (githubStats) {
       updatedAt: Date.now(),
       stars: Number(repository.stargazers_count),
       repos: Number(user.public_repos),
-      followers: Number(user.followers)
+      followers: Number(user.followers),
     };
-    if (!['stars', 'repos', 'followers'].every(key => Number.isFinite(fresh[key]))) {
+    if (!['stars', 'repos', 'followers'].every((key) => Number.isFinite(fresh[key]))) {
       throw new Error('GitHub stats response was incomplete');
     }
     renderGithubStats(fresh);
@@ -199,3 +148,45 @@ if (githubStats) {
     }
   });
 }
+
+$$('[data-copy-email]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const original = button.textContent;
+    try {
+      await navigator.clipboard.writeText('LucasFang2@outlook.com');
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Copy failed';
+    }
+    window.setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  });
+});
+
+const oaStars = $('#oa-stars');
+const oaForks = $('#oa-forks');
+if (oaStars || oaForks) {
+  fetch('https://api.github.com/repos/lucialuka/OpenAssembler', { headers: { Accept: 'application/vnd.github+json' } })
+    .then((response) => (response.ok ? response.json() : Promise.reject()))
+    .then((repository) => {
+      if (oaStars && Number.isFinite(repository.stargazers_count)) oaStars.textContent = String(repository.stargazers_count);
+      if (oaForks && Number.isFinite(repository.forks_count)) oaForks.textContent = String(repository.forks_count);
+    })
+    .catch(() => {});
+}
+
+const workflowOutput = {
+  blueprint: 'Phase 1 (Blueprint): DeepSeek translates the prompt and uploaded context (.md, .pdf, images) into blueprint.md with the design system, page map, and interaction checklist.',
+  design: 'Phase 2 (Pencil MCP): the blueprint is turned into Pencil design artifacts that stay inspectable before any code is generated.',
+  review: 'Phase 3 (Review): a person reviews the blueprint and design artifacts. The pipeline waits at this checkpoint.',
+  code: 'Phase 4 (Demo): after review, the workflow emits a runnable HTML or React/Tailwind demo.',
+};
+
+$$('[data-gt-phase]').forEach((button) => {
+  button.addEventListener('click', () => {
+    $$('[data-gt-phase]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    const output = $('#gt-output');
+    if (output) output.textContent = workflowOutput[button.dataset.gtPhase] || '';
+  });
+});
