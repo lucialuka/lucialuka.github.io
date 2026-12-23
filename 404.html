@@ -3,18 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;}catch(e){}</script>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
   <title>404 — Lucas Fang</title>
 </head>
-<body>
-  <main class="container" style="min-height:100svh;display:grid;place-items:center;padding:40px 0;">
+<body data-page="other">
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
+  <main class="container" style="min-height:100svh;display:grid;place-items:center;padding:40px 0;position:relative;z-index:2;">
     <div class="surface-card" style="padding:40px;max-width:560px;width:100%;">
       <div class="eyebrow">404 · Route Not Found</div>
-      <h1 style="font-size:clamp(32px,5vw,48px);margin-top:12px;">Off the tree.</h1>
-      <p style="margin-top:14px;">This path does not exist in the site tree. Jump back to one of the main branches below.</p>
+      <h1 style="font-size:clamp(36px,6vw,56px);margin-top:12px;">Off the map.</h1>
+      <p style="margin-top:14px;color:var(--ink-secondary);">This path does not exist. Jump back to one of the main pages below.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;">
         <a class="btn btn-primary" href="/">Intro</a>
         <a class="btn btn-secondary" href="/projects/">Projects</a>
@@ -23,7 +26,6 @@
       </div>
     </div>
   </main>
-  <div id="liquid-root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
