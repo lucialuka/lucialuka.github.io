@@ -20,7 +20,11 @@ ICONS_SVG = """  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" ar
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>"""
 
-HEADER_HTML = """  <header class="site-header">
+SCENE_HTML = """  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>"""
+
+HEADER_HTML = """  <div class="site-shell">
+  <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/">
         <span class="brand-mark" aria-hidden="true">LF</span>
@@ -40,7 +44,7 @@ HEADER_HTML = """  <header class="site-header">
       </nav>
       <div class="header-actions">
         <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
-        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-sun"/></svg></button>
         <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
     </div>
@@ -60,10 +64,10 @@ FOOTER_HTML = """  <footer class="site-footer">
       <div class="footer-grid">
         <div class="footer-col">
           <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
+          <p style="font-size:14px;color:var(--ink-muted);max-width:32ch;">Electrical and computer engineering student. Open source developer, OpenAssembler creator, building systems across software, AI, and hardware.</p>
         </div>
         <div class="footer-col">
-          <h4>Site Tree</h4>
+          <h4>Site</h4>
           <ul>
             <li><a href="/">Intro</a></li>
             <li><a href="/projects/">Projects</a></li>
@@ -71,7 +75,7 @@ FOOTER_HTML = """  <footer class="site-footer">
           </ul>
         </div>
         <div class="footer-col">
-          <h4>Blog Branches</h4>
+          <h4>Writing</h4>
           <ul>
             <li><a href="/blog/">All Writing</a></li>
             <li><a href="/blog/technical/">Technical Blog</a></li>
@@ -89,10 +93,11 @@ FOOTER_HTML = """  <footer class="site-footer">
       </div>
       <div class="footer-bottom">
         <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick tree jump</span>
+        <span>Press ⌘K anywhere for quick jump</span>
       </div>
     </div>
-  </footer>"""
+  </footer>
+  </div>"""
 
 
 def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
@@ -252,13 +257,13 @@ def page_head(title: str, description: str, canonical: str, with_viz: bool = Fal
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}}catch(e){{}}</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d">
+  <script>try{{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3eee4":"#07090d"}}catch(e){{}}</script>
   <meta name="description" content="{html.escape(description, quote=True)}">
   <link rel="canonical" href="{html.escape(canonical, quote=True)}">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <script src="/app.js?v=20261210b" defer></script>{viz_tag}
+  <link rel="stylesheet" href="/styles.css">{viz_tag}
   <title>{html.escape(title)}</title>
 </head>"""
 
@@ -314,7 +319,8 @@ def build_posts() -> list[dict[str, object]]:
 
     for p in all_posts:
         article_html = f"""{page_head(f"{p['title']} — Lucas Fang", str(p['summary']), str(p['canonical']), with_viz=bool(p['has_viz']))}
-<body>
+<body data-page="blog">
+{SCENE_HTML}
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
 {ICONS_SVG}
@@ -348,7 +354,6 @@ def build_posts() -> list[dict[str, object]]:
     </article>
   </main>
 {FOOTER_HTML}
-  <div id="liquid-root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
@@ -399,7 +404,8 @@ def build_posts() -> list[dict[str, object]]:
         )
 
         branch_html = f"""{page_head(f"{cfg['title']} — Lucas Fang", cfg['lede'], f"{SITE_URL}/blog/{folder}/")}
-<body>
+<body data-page="blog">
+{SCENE_HTML}
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
 {ICONS_SVG}
@@ -433,7 +439,6 @@ def build_posts() -> list[dict[str, object]]:
     </section>
   </main>
 {FOOTER_HTML}
-  <div id="liquid-root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
@@ -455,7 +460,8 @@ def build_posts() -> list[dict[str, object]]:
     )
 
     hub_html = f"""{page_head("Blog — Lucas Fang", "Writing by Lucas Fang: branched into Technical Blog (OpenAssembler, SM80, Decentralized ML) and Insights & Opinions.", f"{SITE_URL}/blog/")}
-<body>
+<body data-page="blog">
+{SCENE_HTML}
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
 {ICONS_SVG}
@@ -519,7 +525,6 @@ def build_posts() -> list[dict[str, object]]:
     </section>
   </main>
 {FOOTER_HTML}
-  <div id="liquid-root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

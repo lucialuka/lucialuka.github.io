@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#f6f0ff">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="dark"?"#000000":"#f6f0ff"}catch(e){}</script>
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090d">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3eee4":"#07090d"}catch(e){}</script>
   <meta name="description" content="OpenAssembler summary and links to full documentation at openassembler.lucaf.me and paper arXiv:2612.18701.">
   <link rel="canonical" href="https://lucaf.me/projects/openassembler.html">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <script src="/app.js?v=20261210b" defer></script>
+  <link rel="stylesheet" href="/styles.css">
   <title>OpenAssembler — Lucas Fang</title>
 </head>
-<body>
+<body data-page="projects">
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
-
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
@@ -24,166 +25,103 @@
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   </svg>
-
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">LF</span>
-        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
-      </a>
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/">Intro</a>
-        <a class="nav-link is-active" href="/projects/">Projects</a>
-        <div class="nav-branch">
-          <a class="nav-link" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
-          <div class="nav-dropdown" role="menu">
-            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">LF</span><span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span></a>
+        <nav class="desktop-nav" aria-label="Primary navigation">
+          <a class="nav-link" href="/">Intro</a>
+          <a class="nav-link is-active" href="/projects/">Projects</a>
+          <div class="nav-branch">
+            <a class="nav-link" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
+            <div class="nav-dropdown" role="menu">
+              <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
+              <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
+            </div>
           </div>
+          <a class="nav-link" href="/connect/">Connect</a>
+        </nav>
+        <div class="header-actions">
+          <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+          <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-sun"/></svg></button>
+          <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
         </div>
-        <a class="nav-link" href="/connect/">Connect</a>
-      </nav>
-      <div class="header-actions">
-        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
-        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-moon"/></svg></button>
-        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
-    </div>
-  </header>
-
-  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Intro</a>
-    <a href="/projects/">Projects</a>
-    <a href="/blog/">Blog</a>
-    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
-    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
-    <a href="/connect/">Connect</a>
-  </nav>
-
-  <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
-        <span class="crumb-sep">/</span>
-        <a href="/projects/">Projects</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">OpenAssembler</span>
-      </nav>
-    </div>
-
-    <section class="section-tight">
-      <div class="container">
-        <div class="reveal">
-          <div class="eyebrow">Projects</div>
-          <h1 style="margin-top:10px;">OpenAssembler.</h1>
-          <p class="lede" style="margin-top:14px;">
-            OpenAssembler now has a dedicated website and paper. Full documentation, architecture specs, and A100 benchmark tables live on <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a> and <a href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">arXiv:2612.18701</a>.
-          </p>
-          <div class="oa-detail-return"><a class="btn btn-secondary" href="/projects/">Back to Projects</a></div>
-        </div>
-
-        <!-- MAJOR PROJECT: OpenAssembler -->
-        <article id="openassembler" class="major-project reveal" style="margin-top:32px;">
-          <div class="major-header">
-            <div>
-              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-                <span class="pill pill-accent">Primary Project · Open Source</span>
-                <span class="pill tabular">Apache 2.0 · CUDA 12 &amp; 13</span>
-                <span class="pill">NVIDIA SM80 / A100</span>
+    </header>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="/">Intro</a><a href="/projects/">Projects</a><a href="/blog/">Blog</a>
+      <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
+      <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+      <a href="/connect/">Connect</a>
+    </nav>
+    <main id="main">
+      <div class="container tree-bar">
+        <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Intro</a><span>/</span><a href="/projects/">Projects</a><span>/</span><span>OpenAssembler</span></nav>
+      </div>
+      <section class="section-tight">
+        <div class="container">
+          <div class="reveal">
+            <div class="eyebrow">Projects</div>
+            <h1 style="margin-top:10px;">OpenAssembler.</h1>
+            <p class="lede" style="margin-top:14px;">OpenAssembler now has a dedicated website and paper. Full documentation, architecture specs, and A100 benchmark tables live on <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a> and <a href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">arXiv:2612.18701</a>.</p>
+            <div style="margin-top:16px;"><a class="btn btn-secondary" href="/projects/">Back to Projects</a></div>
+          </div>
+          <article class="surface-card major-project reveal" style="margin-top:32px;">
+            <div class="major-header">
+              <div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+                  <span class="pill pill-accent">Primary Project · Open Source</span>
+                  <span class="pill tabular">Apache 2.0 · CUDA 12 &amp; 13</span>
+                  <span class="pill">NVIDIA SM80 / A100</span>
+                </div>
+                <h2>OpenAssembler</h2>
+                <p>Compiles zero-TOML PyTorch repositories (with an opt-in 3-gate CEGIS discovery assistant), typed <code>@kernel</code> Python, CUDA C++, and PTX straight into native NVIDIA SM80 SASS and executable cubins with zero Triton, TorchInductor, <code>ptxas</code>, or cuBLAS fallback.</p>
               </div>
-              <h2 style="font-size:clamp(30px,4vw,44px);">OpenAssembler</h2>
-              <p>
-                Compiles zero-TOML PyTorch repositories (with an opt-in 3-gate CEGIS discovery assistant), typed <code>@kernel</code> Python, CUDA C++, and PTX straight into native NVIDIA SM80 SASS and executable cubins with zero Triton, TorchInductor, <code>ptxas</code>, or cuBLAS fallback.
-              </p>
+              <div class="oa-overview-actions">
+                <a class="btn btn-primary" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer">Website &amp; Docs <svg class="icon"><use href="#i-up-right"/></svg></a>
+                <a class="btn btn-secondary" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">arXiv Paper <svg class="icon"><use href="#i-up-right"/></svg></a>
+                <a class="btn btn-secondary" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon"><use href="#i-up-right"/></svg></a>
+                <a class="btn btn-secondary" href="/blog/technical/openassembler-top-to-bottom.html">Top-to-Bottom Blog</a>
+              </div>
             </div>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <a class="btn btn-primary" href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer">Website &amp; Docs <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer">arXiv Paper <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="https://github.com/lucialuka/OpenAssembler" target="_blank" rel="noopener noreferrer">GitHub Repository <svg class="icon"><use href="#i-up-right"/></svg></a>
-              <a class="btn btn-secondary" href="/blog/technical/openassembler-top-to-bottom.html">Top-to-Bottom Blog</a>
+            <div class="stat-strip">
+              <div class="stat-cell"><strong class="tabular">23 / 24</strong><span>vs. Inductor (small &amp; standard Dec 7 A100 runs)</span></div>
+              <div class="stat-cell"><strong class="tabular">5,848</strong><span>Passing local repository tests</span></div>
+              <div class="stat-cell"><strong class="tabular">627</strong><span>SM80 SASS templates · CUDA 12/13 ABI v8</span></div>
             </div>
-          </div>
-
-          <div class="stat-strip" style="margin-top:24px;padding-top:0;border-top:0;">
-            <div class="stat-cell">
-              <strong class="tabular">23 / 24</strong>
-              <span>vs. Inductor (small &amp; standard Dec 7 A100 runs)</span>
+            <div class="blog-branches" style="margin-top:26px;">
+              <div class="surface-card" style="padding:22px;">
+                <h3 style="font-size:16px;">Recent Highlights</h3>
+                <ul style="margin:12px 0 0;padding-left:18px;color:var(--ink-secondary);display:grid;gap:8px;">
+                  <li><strong>Safe discovery &amp; live stages:</strong> zero-TOML static AST scan plus bounded 3-gate CEGIS assistant (<code>local</code>, <code>nemotron</code>, <code>ollama</code>, <code>hybrid</code>) and a 150M-param static RAM guard.</li>
+                  <li><strong>CUDA 13 ABI v8 &amp; fused ops:</strong> ELF cubin splicing across CUDA &le;12.x ABI v7 and 13.0+ ABI v8, fused FP32 decode attention, selected projection shortlist training, checked gather, and grouped ConvTranspose1d/2d.</li>
+                </ul>
+              </div>
+              <div class="surface-card" style="padding:22px;">
+                <h3 style="font-size:16px;">Where to Go Next</h3>
+                <ul style="margin:12px 0 0;padding-left:18px;color:var(--ink-secondary);display:grid;gap:8px;">
+                  <li><strong>Documentation &amp; benchmarks:</strong> <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a></li>
+                  <li><strong>Paper:</strong> <a href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">OpenAssembler on arXiv (2612.18701)</a></li>
+                  <li><strong>Technical posts:</strong> <a href="/blog/technical/openassembler-top-to-bottom.html" style="color:var(--accent);text-decoration:underline;">Top-to-Bottom Architecture</a> · <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline;">SM80 Reverse Engineering</a></li>
+                </ul>
+              </div>
             </div>
-            <div class="stat-cell">
-              <strong class="tabular">5,848</strong>
-              <span>Passing local repository tests</span>
-            </div>
-            <div class="stat-cell">
-              <strong class="tabular">627</strong>
-              <span>SM80 SASS templates · CUDA 12/13 ABI v8</span>
-            </div>
-          </div>
-
-          <div class="blog-branches" style="margin-top:26px;">
-            <div class="surface-card" style="padding:22px;background:var(--bg-subtle);">
-              <h3 style="font-size:16px;">Recent Highlights</h3>
-              <ul style="margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-secondary);display:grid;gap:8px;">
-                <li><strong>Safe discovery &amp; live stages:</strong> zero-TOML static AST scan plus bounded 3-gate CEGIS assistant (<code>local</code>, <code>nemotron</code>, <code>ollama</code>, <code>hybrid</code>) and a 150M-param static RAM guard.</li>
-                <li><strong>CUDA 13 ABI v8 &amp; fused ops:</strong> ELF cubin splicing across CUDA &le;12.x ABI v7 and 13.0+ ABI v8, fused FP32 decode attention, selected projection shortlist training, checked gather, and grouped ConvTranspose1d/2d.</li>
-              </ul>
-            </div>
-            <div class="surface-card" style="padding:22px;background:var(--bg-subtle);">
-              <h3 style="font-size:16px;">Where to Go Next</h3>
-              <ul style="margin:12px 0 0;padding-left:18px;font-size:14px;color:var(--ink-secondary);display:grid;gap:8px;">
-                <li><strong>Documentation &amp; benchmarks:</strong> <a href="https://openassembler.lucaf.me" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">openassembler.lucaf.me</a></li>
-                <li><strong>Paper:</strong> <a href="https://arxiv.org/abs/2612.18701" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline;">OpenAssembler on arXiv (2612.18701)</a></li>
-                <li><strong>Technical posts:</strong> <a href="/blog/technical/openassembler-top-to-bottom.html" style="color:var(--accent);text-decoration:underline;">Top-to-Bottom Architecture</a> · <a href="/blog/technical/sm80-reverse-engineering.html" style="color:var(--accent);text-decoration:underline;">SM80 Reverse Engineering</a></li>
-              </ul>
-            </div>
-          </div>
-        </article>
-
-
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col"><h4>Lucas Fang</h4><p style="font-size:14px;color:var(--ink-muted);max-width:32ch;">Electrical and computer engineering student. Open source developer, OpenAssembler creator, building systems across software, AI, and hardware.</p></div>
+          <div class="footer-col"><h4>Site</h4><ul><li><a href="/">Intro</a></li><li><a href="/projects/">Projects</a></li><li><a href="/connect/">Connect</a></li></ul></div>
+          <div class="footer-col"><h4>Writing</h4><ul><li><a href="/blog/">All Writing</a></li><li><a href="/blog/technical/">Technical Blog</a></li><li><a href="/blog/insights/">Insights &amp; Opinions</a></li></ul></div>
+          <div class="footer-col"><h4>Links</h4><ul><li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li><li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li><li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span><span>Press ⌘K anywhere for quick jump</span></div>
       </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:30ch;">Hardware–software co-design engineer. Open source developer, OpenAssembler creator, building systems integrating electronics, software and mechanics.</p>
-        </div>
-        <div class="footer-col">
-          <h4>Site Tree</h4>
-          <ul>
-            <li><a href="/">Intro</a></li>
-            <li><a href="/projects/">Projects</a></li>
-            <li><a href="/connect/">Connect</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Blog Branches</h4>
-          <ul>
-            <li><a href="/blog/">All Writing</a></li>
-            <li><a href="/blog/technical/">Technical Blog</a></li>
-            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Links</h4>
-          <ul>
-            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
-            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
-            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick tree jump</span>
-      </div>
-    </div>
-  </footer>
-
-
-  <div id="liquid-root"></div>
+    </footer>
+  </div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>
