@@ -1,178 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#07090d">
-  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3eee4":"#07090d"}catch(e){}</script>
-  <meta name="description" content="Non-technical essays written by hand on AI economics, human-centric control systems, abstraction layers, and what engineering work remains essential.">
+  <meta name="theme-color" content="#000000">
+  <script>try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f5f0e6":"#000000"}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.classList.add("dark")}</script>
+  <title>Essays &amp; Insights — Qingyang (Lucas) Fang</title>
+  <meta name="description" content="Essays on engineering in the AI era, human-centered control systems, and society.">
   <link rel="canonical" href="https://lucaf.me/blog/insights/">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/styles.css">
-  <title>Insights &amp; Opinions — Lucas Fang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" rel="stylesheet">
 </head>
-<body data-page="blog">
-  <canvas id="scene-canvas" aria-hidden="true"></canvas>
-  <div class="scene-vignette" aria-hidden="true"></div>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
-    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
-  </svg>
-  <div class="site-shell">
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">LF</span>
-        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
-      </a>
-      <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/">Intro</a>
-        <a class="nav-link" href="/projects/">Projects</a>
-        <div class="nav-branch">
-          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
-          <div class="nav-dropdown" role="menu">
-            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
-          </div>
-        </div>
-        <a class="nav-link" href="/connect/">Connect</a>
-      </nav>
-      <div class="header-actions">
-        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
-        <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-sun"/></svg></button>
-        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
-      </div>
-    </div>
-  </header>
-
-  <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Intro</a>
-    <a href="/projects/">Projects</a>
-    <a href="/blog/">Blog</a>
-    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
-    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
-    <a href="/connect/">Connect</a>
-  </nav>
-  <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
-        <span class="crumb-sep">/</span>
-        <a href="/blog/">Blog</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">Insights &amp; Opinions</span>
-      </nav>
-    </div>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <div class="eyebrow">Blog / Insights &amp; Opinions</div>
-            <h1 style="margin-top:10px;">Insights &amp; Opinions.</h1>
-          </div>
-          <a class="btn btn-secondary" href="/blog/technical/">Switch to Technical Blog →</a>
-        </div>
-        <p class="lede reveal" style="margin-bottom:32px;">Non-technical essays written by hand on AI economics, human-centric control systems, abstraction layers, and what engineering work remains essential.</p>
-
-        <div class="article-list">
-          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/engineering-in-ai-era.html">
-            <div>
-              <div class="article-meta">
-                <span class="pill">01 · Engineering &amp; AI</span>
-                <span>Personal essay · Engineering &amp; AI</span>
-              </div>
-              <h3>My Two Cents On Engineering in the AI Era</h3>
-              <p>AI can speed up parts of engineering, but context, cost, and error checking still matter. My thoughts on what engineers should learn next.</p>
-            </div>
-            <span class="btn btn-secondary">Read Essay</span>
-          </a>
-
-          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/work-engineer-ai.html">
-            <div>
-              <div class="article-meta">
-                <span class="pill">02 · Engineering Role</span>
-                <span>Opinions &amp; Perspectives · Human-Centric AI</span>
-              </div>
-              <h3>Future Engineering -- A Human-Centric View</h3>
-              <p>Why superintelligence won&#x27;t become an unknowable black box that forces BCIs onto engineers—and why our core job becomes verification, preventing reward hacking, and building control systems over human-built tools.</p>
-            </div>
-            <span class="btn btn-secondary">Read Essay</span>
-          </a>
-
-          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/eng-in-ai-all.html">
-            <div>
-              <div class="article-meta">
-                <span class="pill">03 · Engineering &amp; AI</span>
-                <span>Opinions &amp; Perspectives · Human-Centered AI</span>
-              </div>
-              <h3>Will Engineering Disappear in Post-AI Era and What Should Engineers Do</h3>
-              <p>A human-centric argument that AI is a tool rather than a master, why engineers must prevent black-box deployment by understanding AI-created artifacts, and what remains uniquely human work.</p>
-            </div>
-            <span class="btn btn-secondary">Read Essay</span>
-          </a>
-
-          <a class="surface-card is-interactive article-row reveal" href="/blog/insights/AGI-chaos.html">
-            <div>
-              <div class="article-meta">
-                <span class="pill">AI &amp; Society</span>
-                <span>Opinions &amp; Perspectives · Scenario Analysis</span>
-              </div>
-              <h3>AGI is Coming, and Probably in the Worst Way</h3>
-              <p>A personal scenario analysis of AI-driven job displacement, economic concentration, social disruption, and possible policy responses.</p>
-            </div>
-            <span class="btn btn-secondary">Read Essay</span>
-          </a>
-        </div>
-      </div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:32ch;">Electrical and computer engineering student. Open source developer, OpenAssembler creator, building systems across software, AI, and hardware.</p>
-        </div>
-        <div class="footer-col">
-          <h4>Site</h4>
-          <ul>
-            <li><a href="/">Intro</a></li>
-            <li><a href="/projects/">Projects</a></li>
-            <li><a href="/connect/">Connect</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Writing</h4>
-          <ul>
-            <li><a href="/blog/">All Writing</a></li>
-            <li><a href="/blog/technical/">Technical Blog</a></li>
-            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Links</h4>
-          <ul>
-            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
-            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
-            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick jump</span>
-      </div>
-    </div>
-  </footer>
-  </div>
+<body data-page="writings" data-filter="essays">
+  <div id="root"></div>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

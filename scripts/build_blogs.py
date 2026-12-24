@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile Markdown blog posts into static Apple-fluid HTML pages (stdlib only)."""
+"""Compile Markdown blog posts into static HTML pages aligned with the main site theme (stdlib only)."""
 
 from __future__ import annotations
 
@@ -13,37 +13,38 @@ SITE_URL = "https://lucaf.me"
 
 ICONS_SVG = """  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-    <symbol id="i-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"/></symbol>
+    <symbol id="i-scholar" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 3 1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3Zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9ZM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
   </svg>"""
-
-SCENE_HTML = """  <canvas id="scene-canvas" aria-hidden="true"></canvas>
-  <div class="scene-vignette" aria-hidden="true"></div>"""
 
 HEADER_HTML = """  <div class="site-shell">
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">LF</span>
-        <span>Lucas Fang<span class="brand-sub">Hardware–Software Co-Design</span></span>
+      <a class="brand" href="/" aria-label="Qingyang (Lucas) Fang — Home">
+        <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="3" y="3" width="6" height="6" rx="1.5" fill="currentColor" />
+          <rect x="3" y="11" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.72" />
+          <rect x="3" y="19" width="6" height="6" rx="1.5" fill="currentColor" />
+          <rect x="11" y="19" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.72" />
+          <rect x="19" y="11" width="6" height="6" rx="1.5" fill="#d97757" />
+          <rect x="11" y="11" width="6" height="6" rx="1.5" fill="currentColor" opacity="0.28" />
+        </svg>
       </a>
       <nav class="desktop-nav" aria-label="Primary navigation">
-        <a class="nav-link" href="/">Intro</a>
+        <a class="nav-link" href="/">Home</a>
         <a class="nav-link" href="/projects/">Projects</a>
-        <div class="nav-branch">
-          <a class="nav-link is-active" href="/blog/">Blog <svg class="icon" style="width:13px;height:13px"><use href="#i-chevron"/></svg></a>
-          <div class="nav-dropdown" role="menu">
-            <a href="/blog/technical/"><strong>Technical Blog</strong><span>OpenAssembler architecture, SM80 SASS, P2P KD theory</span></a>
-            <a href="/blog/insights/"><strong>Insights &amp; Opinions</strong><span>Essays on AI economics, verification &amp; abstraction layers</span></a>
-          </div>
-        </div>
+        <a class="nav-link is-active" href="/writings/">Writings</a>
+        <a class="nav-link" href="/research/">Research</a>
         <a class="nav-link" href="/connect/">Connect</a>
       </nav>
       <div class="header-actions">
-        <button class="cmd-btn" type="button" aria-label="Quick navigation"><span>⌘K</span></button>
+        <a class="icon-btn" href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
+        <a class="icon-btn" href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon"><use href="#i-linkedin"/></svg></a>
         <button class="icon-btn theme-toggle" type="button" aria-label="Switch theme"><svg class="icon"><use href="#i-sun"/></svg></button>
         <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><svg class="icon"><use href="#i-menu"/></svg></button>
       </div>
@@ -51,49 +52,36 @@ HEADER_HTML = """  <div class="site-shell">
   </header>
 
   <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
-    <a href="/">Intro</a>
+    <a href="/">Home</a>
     <a href="/projects/">Projects</a>
-    <a href="/blog/">Blog</a>
-    <a class="is-sub" href="/blog/technical/">↳ Technical Blog</a>
-    <a class="is-sub" href="/blog/insights/">↳ Insights &amp; Opinions</a>
+    <a href="/writings/">Writings</a>
+    <a href="/research/">Research</a>
     <a href="/connect/">Connect</a>
   </nav>"""
 
 FOOTER_HTML = """  <footer class="site-footer">
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <h4>Lucas Fang</h4>
-          <p style="font-size:14px;color:var(--ink-muted);max-width:32ch;">Electrical and computer engineering student. Open source developer, OpenAssembler creator, building systems across software, AI, and hardware.</p>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;">
+        <div>
+          <p style="margin:0;font-family:var(--font-serif);font-size:20px;color:var(--ink);">Built to be understood, verified, and kept in human hands.</p>
+          <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink-muted);">Qingyang (Lucas) Fang · California, United States</p>
         </div>
-        <div class="footer-col">
-          <h4>Site</h4>
-          <ul>
-            <li><a href="/">Intro</a></li>
-            <li><a href="/projects/">Projects</a></li>
-            <li><a href="/connect/">Connect</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Writing</h4>
-          <ul>
-            <li><a href="/blog/">All Writing</a></li>
-            <li><a href="/blog/technical/">Technical Blog</a></li>
-            <li><a href="/blog/insights/">Insights &amp; Opinions</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Links</h4>
-          <ul>
-            <li><a href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer">LinkedIn (Qingyang-Lucas-Fang)</a></li>
-            <li><a href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer">GitHub (lucialuka)</a></li>
-            <li><a href="mailto:LucasFang2@outlook.com">LucasFang2@outlook.com</a></li>
-          </ul>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <a class="icon-btn" href="https://github.com/lucialuka" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg class="icon"><use href="#i-github"/></svg></a>
+          <a class="icon-btn" href="https://www.linkedin.com/in/qingyang-f-0320563a3/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon"><use href="#i-linkedin"/></svg></a>
+          <a class="icon-btn" href="https://scholar.google.com/citations?user=5snMbcMAAAAJ&hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Google Scholar"><svg class="icon"><use href="#i-scholar"/></svg></a>
+          <a class="icon-btn" href="mailto:LucasFang2@outlook.com" aria-label="Email LucasFang2@outlook.com" title="LucasFang2@outlook.com"><svg class="icon"><use href="#i-mail"/></svg></a>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© <span id="copyright-year">2026</span> Qingyang (Lucas) Fang</span>
-        <span>Press ⌘K anywhere for quick jump</span>
+        <nav aria-label="Footer navigation" style="display:flex;flex-wrap:wrap;gap:18px;">
+          <a href="/">Home</a>
+          <a href="/projects/">Projects</a>
+          <a href="/writings/">Writings</a>
+          <a href="/research/">Research</a>
+          <a href="/connect/">Connect</a>
+        </nav>
+        <span>© 2026 Qingyang (Lucas) Fang</span>
       </div>
     </div>
   </footer>
@@ -134,7 +122,7 @@ def format_inline(text: str) -> str:
         url = html.escape(m.group(2), quote=True)
         external = url.startswith("http://") or url.startswith("https://")
         extra = ' target="_blank" rel="noopener noreferrer"' if external else ""
-        return stash(f'<a href="{url}" style="color:var(--accent);text-decoration:underline"{extra}>{label}</a>')
+        return stash(f'<a href="{url}"{extra}>{label}</a>')
 
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
 
@@ -253,16 +241,19 @@ def render_markdown(md: str) -> str:
 def page_head(title: str, description: str, canonical: str, with_viz: bool = False) -> str:
     viz_tag = '\n  <script src="/visualizations.js?v=20261217a" defer></script>' if with_viz else ""
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#07090d">
-  <script>try{{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f3eee4":"#07090d"}}catch(e){{}}</script>
+  <meta name="theme-color" content="#000000">
+  <script>try{{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";document.documentElement.dataset.theme=t;document.documentElement.classList.toggle("dark",t==="dark");var m=document.querySelector("meta[name=theme-color]");if(m)m.content=t==="light"?"#f5f0e6":"#000000"}}catch(e){{document.documentElement.dataset.theme="dark";document.documentElement.classList.add("dark")}}</script>
   <meta name="description" content="{html.escape(description, quote=True)}">
   <link rel="canonical" href="{html.escape(canonical, quote=True)}">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">{viz_tag}
   <title>{html.escape(title)}</title>
 </head>"""
@@ -270,12 +261,12 @@ def page_head(title: str, description: str, canonical: str, with_viz: bool = Fal
 
 def build_posts() -> list[dict[str, object]]:
     branches = [
-        ("technical", "Technical Blog", "Blog / Technical", True),
-        ("insights", "Insights & Opinions", "Blog / Insights & Opinions", False),
+        ("technical", "Technical Blog", True),
+        ("insights", "Essays & Insights", False),
     ]
     all_posts: list[dict[str, object]] = []
 
-    for folder, branch_title, _, is_tech in branches:
+    for folder, branch_title, is_tech in branches:
         branch_dir = BLOG_DIR / folder
         branch_dir.mkdir(parents=True, exist_ok=True)
         for md_path in sorted(branch_dir.glob("*.md")):
@@ -287,15 +278,16 @@ def build_posts() -> list[dict[str, object]]:
             badge = meta.get("badge", branch_title)
             meta_line = meta.get("meta", "")
             nav_label = meta.get("nav_label", title)
-            pills = [p.strip() for p in re.split(r",\s+", meta.get("pills", "")) if p.strip()]
+            tags = [p.strip() for p in re.split(r",\s+", meta.get("pills", "")) if p.strip()]
             body_html = render_markdown(body_md)
             has_viz = "data-viz=" in body_html
 
-            pills_html = "".join(f'<span class="pill">{html.escape(p)}</span>' for p in pills)
-            meta_span = f"<span>{html.escape(meta_line)}</span>" if meta_line else ""
+            meta_parts = [*tags]
+            if meta_line:
+                meta_parts.append(meta_line)
             meta_html = (
-                f'<div class="article-meta" style="margin-top:14px;">{pills_html}{meta_span}</div>'
-                if (pills_html or meta_span)
+                f'<p class="article-meta" style="margin-top:14px;font-family:var(--font-mono);font-size:12.5px;">{" · ".join(html.escape(part) for part in meta_parts)}</p>'
+                if meta_parts
                 else ""
             )
 
@@ -318,9 +310,8 @@ def build_posts() -> list[dict[str, object]]:
             })
 
     for p in all_posts:
-        article_html = f"""{page_head(f"{p['title']} — Lucas Fang", str(p['summary']), str(p['canonical']), with_viz=bool(p['has_viz']))}
-<body data-page="blog">
-{SCENE_HTML}
+        article_html = f"""{page_head(f"{p['title']} — Qingyang (Lucas) Fang", str(p['summary']), str(p['canonical']), with_viz=bool(p['has_viz']))}
+<body data-page="article">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="scroll-progress" aria-hidden="true"></div>
 {ICONS_SVG}
@@ -328,9 +319,9 @@ def build_posts() -> list[dict[str, object]]:
   <main id="main">
     <div class="container tree-bar">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
+        <a href="/">Home</a>
         <span class="crumb-sep">/</span>
-        <a href="/blog/">Blog</a>
+        <a href="/writings/">Writings</a>
         <span class="crumb-sep">/</span>
         <a href="{p['branch_url']}">{html.escape(str(p['branch_title']))}</a>
         <span class="crumb-sep">/</span>
@@ -340,8 +331,8 @@ def build_posts() -> list[dict[str, object]]:
 
     <article class="prose">
       <div class="container-narrow">
-        <header class="prose-header reveal">
-          <div class="eyebrow">{html.escape(str(p['branch_title']))} · {html.escape(str(p['badge']))}</div>
+        <header class="prose-header">
+          <div style="font-size:13px;font-weight:500;color:var(--accent);">{html.escape(str(p['branch_title']))} · {html.escape(str(p['badge']))}</div>
           <h1>{html.escape(str(p['title']))}</h1>
           <p class="lede">{html.escape(str(p['summary']))}</p>
           {p['meta_html']}
@@ -360,186 +351,16 @@ def build_posts() -> list[dict[str, object]]:
 """
         Path(p["out_path"]).write_text(article_html, encoding="utf-8")
 
-    branch_meta = {
-        "technical": {
-            "title": "Technical Blog",
-            "eyebrow": "Blog / Technical",
-            "lede": "Top-to-bottom OpenAssembler walkthroughs, SM80 reverse-engineering notes, and formal distributed-learning analysis with interactive diagrams.",
-            "switch_label": "Switch to Insights & Opinions →",
-            "switch_url": "/blog/insights/",
-            "pill_cls": "pill pill-accent",
-            "btn_cls": "btn btn-primary",
-            "btn_label": "Read Article",
-        },
-        "insights": {
-            "title": "Insights & Opinions",
-            "eyebrow": "Blog / Insights & Opinions",
-            "lede": "Non-technical essays written by hand on AI economics, human-centric control systems, abstraction layers, and what engineering work remains essential.",
-            "switch_label": "Switch to Technical Blog →",
-            "switch_url": "/blog/technical/",
-            "pill_cls": "pill",
-            "btn_cls": "btn btn-secondary",
-            "btn_label": "Read Essay",
-        },
-    }
-
-    for folder, cfg in branch_meta.items():
-        posts = sorted(
-            [p for p in all_posts if p["folder"] == folder],
-            key=lambda item: (str(item["badge"]), str(item["url"])),
-        )
-        rows_html = "\n\n".join(
-            f"""          <a class="surface-card is-interactive article-row reveal" href="{p['url']}">
-            <div>
-              <div class="article-meta">
-                <span class="{cfg['pill_cls']}">{html.escape(str(p['badge']))}</span>
-                <span>{html.escape(str(p['meta']))}</span>
-              </div>
-              <h3>{html.escape(str(p['title']))}</h3>
-              <p>{html.escape(str(p['summary']))}</p>
-            </div>
-            <span class="{cfg['btn_cls']}">{cfg['btn_label']}</span>
-          </a>"""
-            for p in posts
-        )
-
-        branch_html = f"""{page_head(f"{cfg['title']} — Lucas Fang", cfg['lede'], f"{SITE_URL}/blog/{folder}/")}
-<body data-page="blog">
-{SCENE_HTML}
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-{ICONS_SVG}
-{HEADER_HTML}
-  <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
-        <span class="crumb-sep">/</span>
-        <a href="/blog/">Blog</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">{html.escape(cfg['title'])}</span>
-      </nav>
-    </div>
-
-    <section class="section">
-      <div class="container">
-        <div class="section-head reveal">
-          <div>
-            <div class="eyebrow">{html.escape(cfg['eyebrow'])}</div>
-            <h1 style="margin-top:10px;">{html.escape(cfg['title'])}.</h1>
-          </div>
-          <a class="btn btn-secondary" href="{cfg['switch_url']}">{html.escape(cfg['switch_label'])}</a>
-        </div>
-        <p class="lede reveal" style="margin-bottom:32px;">{html.escape(cfg['lede'])}</p>
-
-        <div class="article-list">
-{rows_html}
-        </div>
-      </div>
-    </section>
-  </main>
-{FOOTER_HTML}
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-</html>
-"""
-        (BLOG_DIR / folder / "index.html").write_text(branch_html, encoding="utf-8")
-
-    tech_count = sum(1 for p in all_posts if p["folder"] == "technical")
-    ins_count = sum(1 for p in all_posts if p["folder"] == "insights")
-    recent_rows = "\n\n".join(
-        f"""            <a class="surface-card is-interactive article-row" href="{p['url']}">
-              <div>
-                <div class="article-meta"><span class="{'pill pill-accent' if p['is_tech'] else 'pill'}">{'Technical' if p['is_tech'] else 'Insights'}</span><span>{html.escape(str(p['meta']))}</span></div>
-                <h3>{html.escape(str(p['title']))}</h3>
-                <p>{html.escape(str(p['summary']))}</p>
-              </div>
-              <span class="btn btn-secondary">Read</span>
-            </a>"""
-        for p in all_posts
-    )
-
-    hub_html = f"""{page_head("Blog — Lucas Fang", "Writing by Lucas Fang: branched into Technical Blog (OpenAssembler, SM80, Decentralized ML) and Insights & Opinions.", f"{SITE_URL}/blog/")}
-<body data-page="blog">
-{SCENE_HTML}
-  <a class="skip-link" href="#main">Skip to content</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
-{ICONS_SVG}
-{HEADER_HTML}
-  <main id="main">
-    <div class="container tree-bar">
-      <nav class="breadcrumbs" aria-label="Breadcrumb">
-        <a href="/">Intro</a>
-        <span class="crumb-sep">/</span>
-        <span class="crumb-current">Blog</span>
-      </nav>
-    </div>
-
-    <section class="section">
-      <div class="container">
-        <div class="reveal">
-          <div class="eyebrow">Writing Tree</div>
-          <h1 style="margin-top:10px;">Two branches of writing.</h1>
-          <p class="lede" style="margin-top:14px;">
-            Technical deep dives dissect compiler architectures and convergence math; Insights &amp; Opinions hold essays on AI, engineering craft, and the role of engineers. Both branches are authored in Markdown.
-          </p>
-        </div>
-
-        <div class="blog-branches reveal" style="margin-top:32px;">
-          <a class="surface-card is-interactive branch-card" href="/blog/technical/">
-            <div>
-              <span class="pill pill-accent">Branch 01 · Engineering &amp; Theory</span>
-              <h2 style="margin-top:14px;font-size:30px;">Technical Blog</h2>
-              <p style="margin-top:10px;">
-                Visual walkthroughs of OpenAssembler's top-to-bottom architecture, SM80 128-bit instruction encoding, and asynchronous P2P knowledge distillation.
-              </p>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid var(--border);">
-              <span style="font-size:13.5px;color:var(--ink-muted);">{tech_count} interactive deep dives</span>
-              <span class="btn-ghost" style="padding:0;white-space:nowrap;">Enter Technical Blog <svg class="icon"><use href="#i-arrow"/></svg></span>
-            </div>
-          </a>
-
-          <a class="surface-card is-interactive branch-card" href="/blog/insights/">
-            <div>
-              <span class="pill">Branch 02 · Essays &amp; Perspectives</span>
-              <h2 style="margin-top:14px;font-size:30px;">Insights &amp; Opinions</h2>
-              <p style="margin-top:10px;">
-                Handwritten essays on AI's effects on engineering, work and employment, and why human verification remains essential.
-              </p>
-            </div>
-            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid var(--border);">
-              <span style="font-size:13.5px;color:var(--ink-muted);">{ins_count} essays</span>
-              <span class="btn-ghost" style="padding:0;white-space:nowrap;">Enter Insights &amp; Opinions <svg class="icon"><use href="#i-arrow"/></svg></span>
-            </div>
-          </a>
-        </div>
-
-        <div class="reveal" style="margin-top:44px;">
-          <div class="eyebrow" style="margin-bottom:14px;">All Posts Across Both Branches</div>
-          <div class="article-list">
-{recent_rows}
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-{FOOTER_HTML}
-  <script type="module" src="/src/main.tsx"></script>
-</body>
-</html>
-"""
-    (BLOG_DIR / "index.html").write_text(hub_html, encoding="utf-8")
-
     urls = [
         f"{SITE_URL}/",
         f"{SITE_URL}/projects/",
-        f"{SITE_URL}/projects/openassembler.html",
+        f"{SITE_URL}/writings/",
+        f"{SITE_URL}/research/",
+        f"{SITE_URL}/connect/",
         f"{SITE_URL}/blog/",
         f"{SITE_URL}/blog/technical/",
         f"{SITE_URL}/blog/insights/",
         *[str(p["canonical"]) for p in all_posts],
-        f"{SITE_URL}/connect/",
     ]
     sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sitemap += "\n".join(f"  <url><loc>{u}</loc></url>" for u in urls)
@@ -551,4 +372,4 @@ def build_posts() -> list[dict[str, object]]:
 
 if __name__ == "__main__":
     built = build_posts()
-    print(f"Built {len(built)} blog entries + branch indexes + sitemap.xml")
+    print(f"Built {len(built)} blog article pages + sitemap.xml")

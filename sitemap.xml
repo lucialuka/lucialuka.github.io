@@ -2,7 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://lucaf.me/</loc></url>
   <url><loc>https://lucaf.me/projects/</loc></url>
-  <url><loc>https://lucaf.me/projects/openassembler.html</loc></url>
+  <url><loc>https://lucaf.me/writings/</loc></url>
+  <url><loc>https://lucaf.me/research/</loc></url>
+  <url><loc>https://lucaf.me/connect/</loc></url>
   <url><loc>https://lucaf.me/blog/</loc></url>
   <url><loc>https://lucaf.me/blog/technical/</loc></url>
   <url><loc>https://lucaf.me/blog/insights/</loc></url>
@@ -14,5 +16,4 @@
   <url><loc>https://lucaf.me/blog/insights/eng-in-ai-all.html</loc></url>
   <url><loc>https://lucaf.me/blog/insights/engineering-in-ai-era.html</loc></url>
   <url><loc>https://lucaf.me/blog/insights/work-engineer-ai.html</loc></url>
-  <url><loc>https://lucaf.me/connect/</loc></url>
 </urlset>
