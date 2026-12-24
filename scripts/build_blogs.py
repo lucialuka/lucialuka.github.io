@@ -36,6 +36,7 @@ HEADER_HTML = """  <div class="site-shell">
         </svg>
       </a>
       <nav class="desktop-nav" aria-label="Primary navigation">
+        <span class="nav-hover-pill" aria-hidden="true"></span>
         <a class="nav-link" href="/">Home</a>
         <a class="nav-link" href="/projects/">Projects</a>
         <a class="nav-link is-active" href="/writings/">Writings</a>

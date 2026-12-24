@@ -8,9 +8,11 @@ import {
   WRITINGS,
   computeWordProgress,
   filterWritings,
+  getHrefForPage,
   getNavOrder,
   getNextTheme,
   resolveInitialTheme,
+  resolveRouteFromPath,
 } from './content';
 
 test('navigation follows exact user-specified order starting with home, projects, writings, research', () => {
@@ -80,4 +82,19 @@ test('computeWordProgress clamps smoothly between baseline opacity and full illu
   const early = computeWordProgress(0.4, 1, 10);
   const late = computeWordProgress(0.4, 8, 10);
   assert.ok(early > late, 'Earlier words should illuminate ahead of later words');
+});
+
+test('resolveRouteFromPath maps top-level routes for smooth SPA transitions and leaves static articles untouched', () => {
+  assert.equal(resolveRouteFromPath('/')?.page, 'home');
+  assert.equal(resolveRouteFromPath('/projects/')?.page, 'projects');
+  assert.equal(resolveRouteFromPath('/projects')?.page, 'projects');
+  assert.equal(resolveRouteFromPath('/writings/')?.page, 'writings');
+  assert.equal(resolveRouteFromPath('/blog/technical/')?.filter, 'technical');
+  assert.equal(resolveRouteFromPath('/blog/insights/')?.filter, 'essays');
+  assert.equal(resolveRouteFromPath('/research/')?.page, 'research');
+  assert.equal(resolveRouteFromPath('/connect/')?.page, 'connect');
+  assert.equal(resolveRouteFromPath('/blog/technical/sm80-reverse-engineering.html'), null);
+  assert.equal(resolveRouteFromPath('/unknown-route'), null);
+  assert.equal(getHrefForPage('projects'), '/projects/');
+  assert.equal(getHrefForPage('home'), '/');
 });

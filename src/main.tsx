@@ -62,6 +62,29 @@ function initArticlePageControls() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
   }
+
+  // Smooth Apple hover-tracking pill in article page top bar
+  const desktopNav = document.querySelector<HTMLElement>('.desktop-nav');
+  const hoverPill = desktopNav?.querySelector<HTMLElement>('.nav-hover-pill');
+  if (desktopNav && hoverPill) {
+    const links = desktopNav.querySelectorAll<HTMLAnchorElement>('.nav-link');
+    links.forEach((link) => {
+      link.addEventListener('pointerenter', () => {
+        if (link.classList.contains('is-active')) {
+          hoverPill.style.opacity = '0';
+          return;
+        }
+        const hostRect = desktopNav.getBoundingClientRect();
+        const linkRect = link.getBoundingClientRect();
+        hoverPill.style.width = `${linkRect.width}px`;
+        hoverPill.style.transform = `translate3d(${linkRect.left - hostRect.left}px, 0, 0)`;
+        hoverPill.style.opacity = '1';
+      });
+    });
+    desktopNav.addEventListener('pointerleave', () => {
+      hoverPill.style.opacity = '0';
+    });
+  }
 }
 
 const rootEl = document.getElementById('root');

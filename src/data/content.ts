@@ -494,3 +494,55 @@ export function computeWordProgress(scrollProgress: number, wordIndex: number, t
 export function getNavOrder(): PageId[] {
   return NAV_ITEMS.map((item) => item.id);
 }
+
+export const PAGE_TITLES: Record<PageId, string> = {
+  home: 'Qingyang (Lucas) Fang — Hardware–Software Co-Design & AI Systems',
+  projects: 'Projects — Qingyang (Lucas) Fang',
+  writings: 'Writings — Qingyang (Lucas) Fang',
+  research: 'Research — Qingyang (Lucas) Fang',
+  connect: 'Connect — Qingyang (Lucas) Fang',
+};
+
+export interface ResolvedRoute {
+  page: PageId;
+  filter: 'all' | WritingBranch;
+  href: string;
+  title: string;
+}
+
+export function getHrefForPage(page: PageId): string {
+  return NAV_ITEMS.find((item) => item.id === page)?.href ?? '/';
+}
+
+/**
+ * Resolves an internal site pathname to a top-level SPA view.
+ * Returns null for static Markdown article pages (/blog/.../*.html) or external paths.
+ */
+export function resolveRouteFromPath(pathname: string): ResolvedRoute | null {
+  const clean = pathname.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+  if (clean.endsWith('.html') && clean !== '/index.html') {
+    return null;
+  }
+
+  switch (clean) {
+    case '/':
+    case '/index.html':
+      return { page: 'home', filter: 'all', href: '/', title: PAGE_TITLES.home };
+    case '/projects':
+      return { page: 'projects', filter: 'all', href: '/projects/', title: PAGE_TITLES.projects };
+    case '/writings':
+    case '/blog':
+      return { page: 'writings', filter: 'all', href: '/writings/', title: PAGE_TITLES.writings };
+    case '/blog/technical':
+      return { page: 'writings', filter: 'technical', href: '/blog/technical/', title: PAGE_TITLES.writings };
+    case '/blog/insights':
+      return { page: 'writings', filter: 'essays', href: '/blog/insights/', title: PAGE_TITLES.writings };
+    case '/research':
+      return { page: 'research', filter: 'all', href: '/research/', title: PAGE_TITLES.research };
+    case '/connect':
+      return { page: 'connect', filter: 'all', href: '/connect/', title: PAGE_TITLES.connect };
+    default:
+      return null;
+  }
+}
+
